@@ -42,34 +42,34 @@
   },
   "recent": [
     {
-      "slug": "engineering-tools/ppo-in-multi-gpu/distributed-rl-training-architecture",
-      "title": "分布式强化学习训练",
-      "domain": "engineering-tools",
-      "date": "2026-11-18"
+      "slug": "llm-base/agent-systems/agent-harness-and-skills",
+      "title": "智能体运行框架与技能",
+      "domain": "llm-base",
+      "date": "2026-11-25"
     },
     {
-      "slug": "engineering-tools/ppo-in-multi-gpu/multi-gpu-training-deployment-guide",
-      "title": "多 GPU 训练部署与恢复",
-      "domain": "engineering-tools",
-      "date": "2026-11-18"
+      "slug": "llm-base/agent-systems/agent-loop",
+      "title": "智能体执行循环",
+      "domain": "llm-base",
+      "date": "2026-11-25"
     },
     {
-      "slug": "engineering-tools/px4-ros/px4-sitl",
-      "title": "PX4 与 MAVROS 控制接口",
-      "domain": "engineering-tools",
-      "date": "2026-11-18"
+      "slug": "llm-base/agent-systems/multi-agent-systems",
+      "title": "多智能体协作",
+      "domain": "llm-base",
+      "date": "2026-11-25"
     },
     {
-      "slug": "engineering-tools/px4-ros/ros1",
-      "title": "ROS1 无人机系统集成",
-      "domain": "engineering-tools",
-      "date": "2026-11-18"
+      "slug": "llm-base/language-models/language-model-inference",
+      "title": "语言模型与生成推理",
+      "domain": "llm-base",
+      "date": "2026-11-25"
     },
     {
-      "slug": "engineering-tools/px4-ros/ros2",
-      "title": "ROS2 无人机通信",
-      "domain": "engineering-tools",
-      "date": "2026-11-18"
+      "slug": "llm-base/language-models/prompt-and-context",
+      "title": "提示设计与上下文构建",
+      "domain": "llm-base",
+      "date": "2026-11-25"
     }
   ],
   "lastModified": {
@@ -159,7 +159,16 @@
     "simulation-evaluation/simulation-environment/simulation-timing-and-interfaces": "2026-11-18",
     "simulation-evaluation/simulation-environment/navigation-scenarios": "2026-11-18",
     "simulation-evaluation/evaluation-methodology/navigation-metrics": "2026-11-18",
-    "simulation-evaluation/sim-to-real/sim-to-real-gap": "2026-11-18"
+    "simulation-evaluation/sim-to-real/sim-to-real-gap": "2026-11-18",
+    "llm-base/language-models/language-model-inference": "2026-11-25",
+    "llm-base/language-models/prompt-and-context": "2026-11-25",
+    "llm-base/language-models/supervised-fine-tuning": "2026-11-25",
+    "llm-base/retrieval-and-tools/retrieval-augmented-generation": "2026-11-25",
+    "llm-base/retrieval-and-tools/function-calling": "2026-11-25",
+    "llm-base/retrieval-and-tools/model-context-protocol": "2026-11-25",
+    "llm-base/agent-systems/agent-loop": "2026-11-25",
+    "llm-base/agent-systems/agent-harness-and-skills": "2026-11-25",
+    "llm-base/agent-systems/multi-agent-systems": "2026-11-25"
   },
   "contentHash": "309a5bbede4b88021344245ecd157ffd"
 }
