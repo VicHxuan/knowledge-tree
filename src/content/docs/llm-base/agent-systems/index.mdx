@@ -1,0 +1,24 @@
+---
+title: "智能体系统"
+description: "以论文核验的执行记录解释任务决策、运行框架、技能与多智能体协作。"
+sidebar:
+  order: 3
+---
+
+import TopicIndex from '../../../../components/TopicIndex.astro';
+
+## 板块定位
+
+论文核验可能需要几轮查询。每轮产生的新证据都可能改变下一步动作，智能体要根据当前材料决定何时交付、何时补查。
+
+## 阅读主线
+
+先跟踪单个智能体的执行循环，再观察宿主如何保存状态、执行工具并按需加载技能。最后把可以独立核验的论文分给多个智能体，由主智能体重读证据并合并结论。
+
+## 主题目录
+
+<TopicIndex prefix="llm-base/agent-systems" />
+
+## 下一步
+
+将[多智能体协作](/knowledge-tree/llm-base/agent-systems/multi-agent-systems/)中的分工方案与[智能体执行循环](/knowledge-tree/llm-base/agent-systems/agent-loop/)中的单智能体基线放在同一组论文上，比较引文准确性、运行时间和调用成本。

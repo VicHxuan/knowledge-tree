@@ -2,7 +2,7 @@
 
 [![Deploy](https://github.com/VicHxuan/knowledge-tree/actions/workflows/deploy.yml/badge.svg)](https://github.com/VicHxuan/knowledge-tree/actions/workflows/deploy.yml)
 
-> 个人技术知识树：数学基础、传统规划控制、学习式规划、工程工具、仿真评估与真机飞行的结构化笔记与开源教学。
+> 个人技术知识树：数学基础、传统规划控制、学习式规划、工程工具、仿真评估与真机飞行的结构化笔记，以及独立的大语言模型基础与应用板块。
 > Markdown 原件驱动，确定性构建，部署在 GitHub Pages。
 
 **在线地址**：<https://vichxuan.github.io/knowledge-tree/>
@@ -18,7 +18,8 @@ tech_stack/                        # ← 在这里写笔记（tracked，事实�
 ├── 03_learning-based-planning/    #    学习式规划
 ├── 04_engineering-tools/          #    工程工具链
 ├── 05_simulation-evaluation/      #    仿真与评估
-└── 06_real-flight/                #    真机飞行
+├── 06_real-flight/                #    真机飞行
+└── 07_llm-base/                  #    大语言模型基础与应用
 
         │  scripts/sync-docs.mjs（按 src/data/content-map.json 生成标题、
         │  sidebar、草稿标记，转换相对链接）
@@ -26,7 +27,7 @@ tech_stack/                        # ← 在这里写笔记（tracked，事实�
 
 src/content/docs/                  # → 生成产物（untracked）+ 少量手写页
 ├── index.mdx                      #    首页（Splash）
-├── <六大领域>/                     #    生成的章节页 + 手写的板块首页
+├── <知识领域>/                     #    生成的章节页 + 手写的板块首页
 ├── learning-paths/                #    学习路径（手写，含进度追踪）
 ├── knowledge-map/                 #    知识图谱（React Flow 交互页）
 ├── bookmarks/                     #    书签与最近阅读（本地数据）

@@ -56,9 +56,7 @@
 		collapse.addEventListener('click', () => setAll(false));
 		disclosures.forEach((detail) => detail.addEventListener('toggle', syncControls));
 		controls.append(status, expand, collapse);
-		const articleBar = article.querySelector(':scope > .kt-article-bar');
-		if (articleBar) articleBar.after(controls);
-		else article.prepend(controls);
+		disclosures[0].before(controls);
 		syncControls();
 
 		let pendingScroll = 0;

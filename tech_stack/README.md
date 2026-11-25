@@ -2,7 +2,7 @@
 
 这里维护知识树网站的技术文章原件。每篇文章采用同一主体结构：**概述 → 基础与定义 → 核心原理 → 实现与应用 → 分析与总结 → 关联与参考**。主线默认展开，长推导、算例和实现细节可展开阅读。
 
-## 六大领域与两条技术主线
+## 知识领域与阅读入口
 
 | 领域 | 内容与作用 |
 |---|---|
@@ -12,6 +12,7 @@
 | [工程工具链](04_engineering-tools/) | 飞行软件栈、训练基础设施与 Git 参考 |
 | [仿真与评估](05_simulation-evaluation/) | 平台、场景、固定评估协议、泛化、真机迁移 |
 | [真机飞行](06_real-flight/) | 遥控链路、机载导航接入与分阶段验证 |
+| [大语言模型基础与应用](07_llm-base/) | 独立阅读线，从一次模型推理到论文检索、引用核验与智能体协作 |
 
 数学为两条技术主线提供语言；工程、评估和实飞将方法连接成可复现系统。具体文章的可阅读/撰写中状态，以网站分类目录为准。
 
@@ -30,6 +31,10 @@
 3. `03_model-based-rl/`：模型基础、Dyna、MBPO、PETS、TD-MPC、MuZero、可微策略梯度、SHAC、Dreamer 和 SuperMimic。
 
 [PPO 文章](03_learning-based-planning/02_rl-algorithms/02_model-free-rl/03_ppo.md)集中说明一轮算法的数据与参数更新；[工程走读](03_learning-based-planning/03_engineering-practice/01_ppo-walkthrough.md)负责训练循环、配置与诊断。任务设计、训练诊断、学习式规划与仿真评估共同连接算法和无人机执行。
+
+## 大语言模型的阅读入口
+
+从[语言模型与生成推理](07_llm-base/01_language-models/01_language-model-inference.md)开始，沿提示与上下文、检索增强生成、函数调用和智能体循环，读到[运行框架与技能](07_llm-base/03_agent-systems/02_agent-harness-and-skills.md)。监督微调、MCP 和多智能体协作分别展开参数适配、服务接入和任务分工。
 
 ## 写作与维护
 

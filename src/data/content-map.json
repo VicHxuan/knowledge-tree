@@ -870,6 +870,96 @@
       "order": 1,
       "status": "published",
       "description": "仿真到真机迁移把训练中的观测、决策和执行链映射到真实无人机"
+    },
+    {
+      "source": "tech_stack/07_llm-base/01_language-models/01_language-model-inference.md",
+      "output": "src/content/docs/llm-base/language-models/language-model-inference.md",
+      "slug": "llm-base/language-models/language-model-inference",
+      "title": "语言模型与生成推理",
+      "label": "语言模型与生成推理",
+      "order": 10,
+      "status": "published",
+      "description": "从词元概率、解码与停止条件解释一次语言模型生成。"
+    },
+    {
+      "source": "tech_stack/07_llm-base/01_language-models/02_prompt-and-context.md",
+      "output": "src/content/docs/llm-base/language-models/prompt-and-context.md",
+      "slug": "llm-base/language-models/prompt-and-context",
+      "title": "提示设计与上下文构建",
+      "label": "提示设计与上下文构建",
+      "order": 20,
+      "status": "published",
+      "description": "围绕待核验结论组织任务指令、原文证据与输出格式。"
+    },
+    {
+      "source": "tech_stack/07_llm-base/01_language-models/03_supervised-fine-tuning.md",
+      "output": "src/content/docs/llm-base/language-models/supervised-fine-tuning.md",
+      "slug": "llm-base/language-models/supervised-fine-tuning",
+      "title": "监督微调与参数适配",
+      "label": "监督微调与参数适配",
+      "order": 30,
+      "status": "published",
+      "description": "从回答词元的监督损失推导参数更新，比较全量微调与 LoRA。"
+    },
+    {
+      "source": "tech_stack/07_llm-base/02_retrieval-and-tools/01_retrieval-augmented-generation.md",
+      "output": "src/content/docs/llm-base/retrieval-and-tools/retrieval-augmented-generation.md",
+      "slug": "llm-base/retrieval-and-tools/retrieval-augmented-generation",
+      "title": "检索增强生成",
+      "label": "检索增强生成",
+      "order": 10,
+      "status": "published",
+      "description": "沿论文切分、索引、检索和证据引用追踪一次生成。"
+    },
+    {
+      "source": "tech_stack/07_llm-base/02_retrieval-and-tools/02_function-calling.md",
+      "output": "src/content/docs/llm-base/retrieval-and-tools/function-calling.md",
+      "slug": "llm-base/retrieval-and-tools/function-calling",
+      "title": "函数调用",
+      "label": "函数调用",
+      "order": 20,
+      "status": "published",
+      "description": "通过论文查询说明工具声明、实参校验、宿主执行与结果回传。"
+    },
+    {
+      "source": "tech_stack/07_llm-base/02_retrieval-and-tools/03_model-context-protocol.md",
+      "output": "src/content/docs/llm-base/retrieval-and-tools/model-context-protocol.md",
+      "slug": "llm-base/retrieval-and-tools/model-context-protocol",
+      "title": "模型上下文协议",
+      "label": "模型上下文协议",
+      "order": 30,
+      "status": "published",
+      "description": "从工具发现与调用理解 MCP 宿主、客户端和服务器的职责。"
+    },
+    {
+      "source": "tech_stack/07_llm-base/03_agent-systems/01_agent-loop.md",
+      "output": "src/content/docs/llm-base/agent-systems/agent-loop.md",
+      "slug": "llm-base/agent-systems/agent-loop",
+      "title": "智能体执行循环",
+      "label": "智能体执行循环",
+      "order": 10,
+      "status": "published",
+      "description": "根据原文与缺失条件选择下一次检索、阅读或提交草稿。"
+    },
+    {
+      "source": "tech_stack/07_llm-base/03_agent-systems/02_agent-harness-and-skills.md",
+      "output": "src/content/docs/llm-base/agent-systems/agent-harness-and-skills.md",
+      "slug": "llm-base/agent-systems/agent-harness-and-skills",
+      "title": "智能体运行框架与技能",
+      "label": "智能体运行框架与技能",
+      "order": 20,
+      "status": "published",
+      "description": "通过执行记录、恢复点与技能加载复用论文核验过程。"
+    },
+    {
+      "source": "tech_stack/07_llm-base/03_agent-systems/03_multi-agent-systems.md",
+      "output": "src/content/docs/llm-base/agent-systems/multi-agent-systems.md",
+      "slug": "llm-base/agent-systems/multi-agent-systems",
+      "title": "多智能体协作",
+      "label": "多智能体协作",
+      "order": 30,
+      "status": "published",
+      "description": "分配独立核验任务，汇总带定位的证据并与单智能体方案比较。"
     }
   ]
 }

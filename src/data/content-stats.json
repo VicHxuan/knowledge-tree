@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "entries": 87,
-  "published": 87,
+  "entries": 96,
+  "published": 96,
   "draft": 0,
   "domains": {
     "mathematics": {
@@ -33,6 +33,11 @@
       "published": 5,
       "draft": 0,
       "total": 5
+    },
+    "llm-base": {
+      "published": 9,
+      "draft": 0,
+      "total": 9
     }
   },
   "recent": [
@@ -156,5 +161,5 @@
     "simulation-evaluation/evaluation-methodology/navigation-metrics": "2026-11-18",
     "simulation-evaluation/sim-to-real/sim-to-real-gap": "2026-11-18"
   },
-  "contentHash": "c3f3607e0222797a2963dd1e2ec0c866"
+  "contentHash": "309a5bbede4b88021344245ecd157ffd"
 }

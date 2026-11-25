@@ -12,6 +12,7 @@
   --sl-font-body: 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
   --sl-font-heading: 'KT Serif', 'KT CJK Serif', 'Noto Serif CJK SC', 'Songti SC', SimSun, serif;
   --sl-font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Noto Sans Mono CJK SC', Consolas, monospace;
+  --kt-workspace-width: 64rem;
   --sl-content-width: 44rem; --sl-sidebar-width: 16.5rem;
   --sl-text-h1: 2.25rem; --sl-text-h2: 1.625rem; --sl-text-h3: 1.3125rem;
   --sl-text-h4: 1.0625rem; --sl-text-body: 1.0625rem; --sl-line-height: 1.9;

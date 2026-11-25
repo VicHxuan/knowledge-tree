@@ -18,14 +18,14 @@ const published = allArticles.filter((entry) => entry.status === 'published').le
 ---
 
 <div class="topic-index">
-  <p class="topic-count">{published} 篇可阅读 · {allArticles.length - published} 篇撰写中</p>
+  <p class="topic-count">{published} 篇可阅读{allArticles.length > published && ` · ${allArticles.length - published} 篇撰写中`}</p>
   {sections.length > 0 && <ul class="topic-sections">
     {sections.map((section) => {
       const children = allArticles.filter((entry) => entry.slug.startsWith(`${section.id}/`));
       const available = children.filter((entry) => entry.status === 'published').length;
       return <li>
         <a href={`${base}/${section.id}/`}>{section.data.title}</a>
-        <span class="topic-meta">{available} / {children.length} 篇可阅读</span>
+        <span class="topic-meta">{available === children.length ? `${available} 篇` : `${available} / ${children.length} 篇可阅读`}</span>
         {section.data.description && <p>{section.data.description}</p>}
       </li>;
     })}
@@ -41,13 +41,17 @@ const published = allArticles.filter((entry) => entry.status === 'published').le
 </div>
 
 <style>
-  .topic-count, .topic-meta { color: var(--sl-color-gray-3); font-size: var(--sl-text-sm); }
-  .topic-sections, .topic-articles { list-style: none; padding: 0; }
-  .topic-index li { padding: 0.8rem 0; border-bottom: 1px solid var(--sl-color-hairline-light); margin: 0; }
-  .topic-index li:first-child { padding-top: 0.25rem; }
-  .topic-index li a { font-weight: 600; }
-  .topic-index li p { margin: 0.25rem 0 0; font-size: var(--sl-text-sm); color: var(--sl-color-gray-2); }
-  .topic-meta { display: inline-block; margin-inline-start: 0.75rem; }
-  .topic-draft { color: var(--sl-color-gray-3); }
-  .topic-draft small { margin-inline-start: 0.5rem; border: 1px dashed var(--sl-color-hairline); padding: 0.1rem 0.35rem; border-radius: 0.25rem; }
+  .topic-index { container-type: inline-size; }
+  .topic-count, .topic-meta { color: var(--kt-muted); font-size: .8125rem; font-variant-numeric: tabular-nums; }
+  .topic-index ul { list-style: none; padding: 0; margin: var(--kt-space-2) 0 0; border-block-start: 1px solid var(--kt-line); }
+  .topic-index li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: var(--kt-space-1) var(--kt-space-4); margin: 0; padding-block: var(--kt-space-4); border-block-end: 1px solid var(--kt-line); }
+  .topic-index li > a { color: var(--kt-ink); font-family: var(--sl-font-heading); font-size: 1.125rem; font-weight: 600; line-height: 1.5; text-decoration: none; overflow-wrap: anywhere; }
+  .topic-index li > a::after { content: ''; position: absolute; inset: 0; }
+  .topic-index li:has(a:hover) > a, .topic-index li > a:focus-visible { color: var(--kt-accent); text-decoration: underline; }
+  .topic-index li > p { grid-column: 1 / -1; margin: 0; color: var(--kt-muted); font-size: .875rem; line-height: 1.65; }
+  .topic-draft { color: var(--kt-muted); }
+  .topic-draft small { margin-inline-start: var(--kt-space-2); }
+  @container (max-width: 20rem) {
+    .topic-sections li { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>

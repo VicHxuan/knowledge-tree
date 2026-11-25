@@ -1,36 +1,7 @@
 ---
-/**
- * TableOfContents override (Knowledge Tree V2).
- *
- * Right rail = 知识关联（前置知识 / 后续依赖 / 相关主题，经 relations-view 兼容层
- *              解析——展示信息以 content-map 为准）+ 原版目录（内联 Starlight 的
- *              ToC 渲染与 starlight-toc 滚动高亮）。
- *
- * 覆盖原因：Starlight 未导出 TableOfContentsList / starlight-toc，
- * 这里按 0.42.x 的实现内联同等行为，升级 Starlight 时需对照更新。
- */
-import { NODE_BY_ID, prerequisitesOf, dependentsOf, relatedOf } from '../data/relations-view.mjs';
+import ArticleRelations from './ArticleRelations.astro';
 import TocList from './TocList.astro';
-
-// Starlight 0.42：页面 slug 位于 starlightRoute.id（老版本的 .slug 已移除）
-const route = Astro.locals.starlightRoute;
-const slug = route.id;
-const toc = route.toc;
-
-const resolve = (ids: string[]) => ids.map((id) => NODE_BY_ID.get(id)).filter(Boolean);
-const prereqs = resolve(prerequisitesOf(slug));
-const dependents = resolve(dependentsOf(slug));
-const related = resolve(relatedOf(slug));
-
-/** 关联胶囊每节最多直接展示数，超出折叠进 details（当前图谱关联稀疏，阈值只作兜底） */
-const CAP = 8;
-const sections = [
-	{ key: 'prereqs', title: '前置知识', items: prereqs },
-	{ key: 'dependents', title: '后续依赖', items: dependents },
-	{ key: 'related', title: '相关主题', items: related },
-].filter((s) => s.items.length > 0);
-
-const SITE_BASE = '/knowledge-tree';
+const toc = Astro.locals.starlightRoute.toc;
 ---
 
 {
@@ -44,52 +15,7 @@ const SITE_BASE = '/knowledge-tree';
 	)
 }
 
-{
-	sections.length > 0 && (
-		<div class="kt-relations">
-			{sections.map((s) => (
-				<section>
-					<h2>{s.title}</h2>
-					<ul>
-						{s.items.slice(0, CAP).map((n) => (
-							<li>
-								{n.status === 'published' ? (
-									<a href={`${SITE_BASE}/${n.id}/`}>{n.label}</a>
-								) : (
-									<span class="kt-draft">
-										{n.label} <span>· 撰写中</span>
-									</span>
-								)}
-							</li>
-						))}
-					</ul>
-					{s.items.length > CAP && (
-						<details class="kt-more">
-							<summary>展开全部 {s.items.length} 项</summary>
-							<ul>
-								{s.items.slice(CAP).map((n) => (
-									<li>
-										{n.status === 'published' ? (
-											<a href={`${SITE_BASE}/${n.id}/`}>{n.label}</a>
-										) : (
-											<span class="kt-draft">
-												{n.label} <span>· 撰写中</span>
-											</span>
-										)}
-									</li>
-								))}
-							</ul>
-						</details>
-					)}
-				</section>
-			))}
-			<a class="kt-open-in-map" href={`${SITE_BASE}/knowledge-map/?view=dependency&node=${slug}`}>
-				在图谱中查看 →
-			</a>
-		</div>
-	)
-}
-
+<ArticleRelations />
 
 <script>
 	// 内联 Starlight starlight-toc 滚动高亮（PAGE_TITLE_ID = '_top'）
@@ -176,16 +102,3 @@ const SITE_BASE = '/knowledge-tree';
 		customElements.define('kt-table-of-contents', KnowledgeTreeTOC);
 	}
 </script>
-
-<style>
-  .kt-relations { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--kt-line); }
-  .kt-relations h2 { font-family: var(--sl-font-body); font-size: .8125rem; font-weight: 600; color: var(--kt-muted); margin: 0 0 .5rem; }
-  .kt-relations section + section { margin-top: 1rem; }
-  .kt-relations ul { list-style: none; margin: 0; padding: 0; }
-  .kt-relations li { font-size: .8125rem; line-height: 1.6; margin-bottom: .25rem; }
-  .kt-relations a { display: inline-block; color: var(--kt-ink); text-decoration: none; padding-block: .2rem; }
-  .kt-relations a:hover { color: var(--kt-accent); text-decoration: underline; text-underline-offset: .2em; }
-  .kt-draft { color: var(--kt-muted); }
-  .kt-more summary { font-size: .8125rem; cursor: pointer; padding-block: .5rem; }
-  .kt-open-in-map { margin-top: .75rem; font-size: .8125rem; }
-</style>

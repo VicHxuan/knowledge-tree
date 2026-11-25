@@ -46,7 +46,7 @@ export default defineConfig({
 		starlight({
 			title: 'VicHxuan Knowledge Tree',
 			routeMiddleware: './src/routeData.ts',
-			description: '传统规划控制、学习式规划与工程工具链的个人知识树',
+			description: '无人机规划与控制知识树，收录算法推导、工程实践与大语言模型专题。',
 
 			// 单语言站点：界面使用简体中文，URL 不带语言前缀
 			defaultLocale: 'root',
@@ -87,6 +87,7 @@ export default defineConfig({
 			sidebar: [
 				{
 					label: '导航',
+					collapsed: true,
 					items: [
 						{ slug: '' },
 						{ slug: 'learning-paths' },
@@ -97,7 +98,7 @@ export default defineConfig({
 						{ label: 'GitHub 仓库', link: repository },
 					],
 				},
-				// 六大内容域由 src/data/domains.mjs 派生（单一事实源）
+				// 内容域由 src/data/domains.mjs 派生（单一事实源）
 				...DOMAINS.map((d) => docGroup(d.label, d.id)),
 				docGroup('研究项目', 'projects'),
 			],

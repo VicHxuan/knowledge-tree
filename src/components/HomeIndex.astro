@@ -1,4 +1,5 @@
 ---
+import '../styles/home.css';
 import { DOMAINS, DOMAIN_BY_ID } from '../data/domains.mjs';
 import stats from '../data/content-stats.json';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -15,33 +16,33 @@ const ppo = `${base}/learning-based-planning/rl-algorithms/model-free-rl/ppo/`;
 <div class="kt-home">
   <div class="kt-home-columns">
     <section aria-labelledby="knowledge-index">
-      <div class="kt-section-heading"><h2 id="knowledge-index">知识体系</h2><p>{stats.published} 篇可阅读 · {stats.draft} 篇撰写中</p></div>
+      <div class="kt-section-heading">
+        <h2 id="knowledge-index">知识领域</h2>
+        <p>{DOMAINS.length} 个领域 · {stats.published} 篇文章{stats.draft > 0 && ` · ${stats.draft} 篇撰写中`}</p>
+      </div>
       <ul class="kt-domain-index">
         {DOMAINS.map(d => <li>
-          <div class="kt-domain-main"><h3><a href={`${base}/${d.id}/`}>{d.label}</a></h3><p>{descriptions[d.id]}</p></div>
-          <span class="kt-domain-meta">{stats.domains[d.id].published} 篇可阅读{stats.domains[d.id].draft > 0 && <small>{stats.domains[d.id].draft} 篇撰写中</small>}</span>
+          <a class="kt-domain-link" href={`${base}/${d.id}/`} aria-labelledby={`domain-${d.id}`}>
+            <h3 id={`domain-${d.id}`}>{d.label}</h3>
+            <p>{descriptions[d.id] ?? d.blurb}</p>
+            <span class="kt-domain-meta">{stats.domains[d.id].published} 篇{stats.domains[d.id].draft > 0 && <small>{stats.domains[d.id].draft} 篇撰写中</small>}</span>
+          </a>
         </li>)}
       </ul>
     </section>
     <aside class="kt-reading-desk" aria-label="学习入口">
       <h2>学习入口</h2>
       <section class="kt-reading-feature">
-        <h3><a href={ppo}>PPO</a></h3>
+        <h3>PPO</h3>
         <p>从 Actor–Critic 架构出发，串联优化目标、优势估计与参数更新。</p>
         <a class="kt-read-link" href={ppo}>阅读算法解析 <span aria-hidden="true">→</span></a>
       </section>
-      <section>
-        <h3><a href={`${base}/learning-paths/classical-trajectory-planning/`}>经典轨迹规划</a></h3>
-        <p>按前置关系串联搜索、轨迹优化与控制。</p>
-      </section>
-      <section>
-        <h3><a href={`${base}/learning-paths/learning-based-uav-navigation/`}>学习式无人机导航</a></h3>
-        <p>从观测与策略到训练、评估和部署。</p>
-      </section>
-      <section class="kt-desk-reference">
-        <h3><a href={`${base}/papers/`}>论文目录 <span aria-hidden="true">→</span></a></h3>
-        <p>按知识主题查找原文与关联文章。</p>
-      </section>
+      <ul class="kt-desk-links">
+        <li><a href={`${base}/learning-paths/classical-trajectory-planning/`}>经典轨迹规划</a><small>学习路径</small></li>
+        <li><a href={`${base}/learning-paths/learning-based-uav-navigation/`}>学习式无人机导航</a><small>学习路径</small></li>
+        <li><a href={`${base}/llm-base/language-models/language-model-inference/`}>语言模型与生成推理</a><small>基础文章</small></li>
+        <li><a href={`${base}/papers/`}>论文目录</a><small>原文与引用</small></li>
+      </ul>
     </aside>
   </div>
   <section class="kt-pipelines" aria-labelledby="technical-routes">
@@ -60,9 +61,8 @@ const ppo = `${base}/learning-based-planning/rl-algorithms/model-free-rl/ppo/`;
     </section>
     <section class="kt-project-index" aria-labelledby="research-projects">
       <h2 id="research-projects">研究项目</h2>
-      <p>连接知识体系与研究实践。</p>
       <ul><li><a href={`${base}/projects/minco-planning-pipeline/`}>MINCO 规划管线</a></li><li><a href={`${base}/projects/rl-trajectory-selector/`}>RL 轨迹选择器</a></li><li><a href={`${base}/projects/yopo/`}>YOPO</a></li></ul>
     </section>
   </div>
-  <footer class="kt-home-note"><p>持续整理无人机规划控制的概念、推导与实现。内容修订见 <a href="https://github.com/VicHxuan/knowledge-tree">GitHub 仓库</a>。</p><p>文档 CC BY 4.0 · 代码 MIT</p></footer>
+  <footer class="kt-home-note"><p>内容修订见 <a href="https://github.com/VicHxuan/knowledge-tree">GitHub 仓库</a>。</p><p>文档 CC BY 4.0 · 代码 MIT</p></footer>
 </div>

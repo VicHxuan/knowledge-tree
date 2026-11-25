@@ -32,7 +32,7 @@ const { paths } = Astro.props;
 			</a>
 		))
 	}
-	<p class="lpo-note">进度数据来自本浏览器 localStorage；在路径页内可导出 / 导入进度文件，跨设备迁移。</p>
+	<p class="lpo-note">进度保存在当前浏览器。打开学习路径可导出或导入进度文件。</p>
 </div>
 
 <script>
@@ -64,84 +64,19 @@ const { paths } = Astro.props;
 </script>
 
 <style>
-	.lpo {
-		display: grid;
-		gap: 0.625rem;
-		margin: 1rem 0;
-	}
-	.lpo-row {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		padding: 0.75rem 1rem;
-		border: 1px solid var(--sl-color-hairline);
-		border-radius: 0.5rem;
-		text-decoration: none;
-		transition: border-color 150ms ease, transform 150ms ease;
-	}
-	.lpo-row:hover {
-		border-color: color-mix(in oklab, var(--sl-color-accent) 55%, var(--sl-color-hairline));
-		transform: translateY(-1px);
-	}
-	.lpo-main {
-		display: flex;
-		flex-direction: column;
-		gap: 0.25rem;
-		min-width: 0;
-	}
-	.lpo-title {
-		font-weight: 600;
-		color: var(--sl-color-text);
-	}
-	.lpo-blurb {
-		font-size: var(--sl-text-sm);
-		color: var(--sl-color-gray-3);
-	}
-	.lpo-progress {
-		display: flex;
-		align-items: center;
-		gap: 0.625rem;
-		flex: none;
-	}
-	.lpo-bar {
-		width: 7rem;
-		height: 4px;
-		border-radius: 999px;
-		background: var(--sl-color-hairline-light);
-		overflow: hidden;
-	}
-	.lpo-fill {
-		display: block;
-		height: 100%;
-		width: 0;
-		border-radius: inherit;
-		background: linear-gradient(90deg, var(--sl-color-accent), #22c55e);
-		transition: width 250ms ease;
-	}
-	.lpo-pct {
-		font-size: var(--sl-text-xs);
-		color: var(--sl-color-gray-3);
-		white-space: nowrap;
-	}
-	.lpo-row.lpo-started .lpo-pct {
-		color: var(--sl-color-text-accent);
-	}
-	.lpo-note {
-		font-size: var(--sl-text-xs);
-		color: var(--sl-color-gray-4);
-		margin: 0;
-	}
-	@media (max-width: 40rem) {
-		.lpo-row {
-			flex-direction: column;
-			align-items: stretch;
-		}
-		.lpo-progress {
-			justify-content: space-between;
-		}
-		.lpo-bar {
-			flex: 1;
-		}
-	}
+  .lpo { container-type: inline-size; border-block-start: 1px solid var(--kt-line); margin-block: var(--kt-space-6); }
+  .lpo-row { display: grid; grid-template-columns: minmax(0, 1fr) 7rem; align-items: center; gap: var(--kt-space-6); padding-block: var(--kt-space-4); margin: 0; border-block-end: 1px solid var(--kt-line); color: var(--kt-ink); text-decoration: none; }
+  .lpo-main, .lpo-progress { display: grid; align-content: center; gap: var(--kt-space-1); margin: 0; min-width: 0; }
+  .lpo-title { font-family: var(--sl-font-heading); font-size: 1.125rem; font-weight: 600; }
+  .lpo-row:is(:hover, :focus-visible) .lpo-title { text-decoration: underline; color: var(--kt-accent); }
+  .lpo-blurb { color: var(--kt-muted); font-size: .875rem; line-height: 1.65; }
+  .lpo-bar { height: 3px; background: var(--kt-line); }
+  .lpo-fill { display: block; height: 100%; width: 0; background: var(--kt-accent); }
+  .lpo-pct, .lpo-note { color: var(--kt-muted); font-size: .8125rem; }
+  .lpo-pct { text-align: end; font-variant-numeric: tabular-nums; }
+  .lpo-note { margin-block-start: var(--kt-space-3); }
+  @container (max-width: 28rem) {
+    .lpo-row { grid-template-columns: 1fr; gap: var(--kt-space-2); }
+    .lpo-progress { grid-template-columns: minmax(3rem, 6rem) auto; justify-content: start; align-items: center; gap: var(--kt-space-2); }
+  }
 </style>

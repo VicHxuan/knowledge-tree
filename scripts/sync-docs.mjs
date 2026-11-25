@@ -31,7 +31,7 @@ const MAP_PATH = join(ROOT, 'src/data/content-map.json');
 const STATS_PATH = join(ROOT, 'src/data/content-stats.json');
 const REPO = 'https://github.com/VicHxuan/knowledge-tree';
 const SITE_BASE = '/knowledge-tree';
-// 六大知识域目录由 src/data/domains.mjs 统一登记（单一事实源）
+// 知识域目录由 src/data/domains.mjs 统一登记（单一事实源）
 const TS_DOMAINS = DOMAINS.map((d) => d.tsDir);
 
 // curated external link overrides: tech_stack-relative resolved path -> URL
@@ -77,7 +77,7 @@ function loadMap() {
     bySource.set(e.source.slice('tech_stack/'.length), e);
     bySlug.set(e.slug, e);
   }
-  // coverage: every original in the six domains is mapped, and vice versa
+  // coverage: every original in the registered domains is mapped, and vice versa
   const onDisk = new Set();
   for (const d of TS_DOMAINS) {
     const dir = join(TS, d);

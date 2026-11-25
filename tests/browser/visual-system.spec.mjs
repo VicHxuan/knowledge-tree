@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { DOMAINS } from '../../src/data/domains.mjs';
 import AxeBuilder from '@axe-core/playwright';
 
-const routes = ['', 'learning-based-planning/rl-algorithms/model-free-rl/ppo/', 'learning-based-planning/rl-algorithms/model-free-rl/sac/', 'learning-based-planning/rl-algorithms/model-free-rl/dqn/', 'classical-planning-control/', 'learning-paths/', 'papers/', 'bookmarks/', 'knowledge-map/'];
+const routes = ['', 'learning-based-planning/rl-algorithms/model-free-rl/ppo/', 'learning-based-planning/rl-algorithms/model-free-rl/sac/', 'learning-based-planning/rl-algorithms/model-free-rl/dqn/', 'classical-planning-control/', 'llm-base/', 'learning-paths/', 'papers/', 'bookmarks/', 'knowledge-map/'];
 
 for (const theme of ['light', 'dark']) {
   test(`${theme}：核心页面保持可读、无横向溢出、满足 WCAG AA`, async ({ page }) => {
@@ -25,7 +26,7 @@ for (const theme of ['light', 'dark']) {
 test('首页目录、阅读入口与搜索可通过键盘使用', async ({ page }) => {
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('无人机规划与控制');
-  await expect(page.locator('.kt-domain-index li')).toHaveCount(6);
+  await expect(page.locator('.kt-domain-index li')).toHaveCount(DOMAINS.length);
   await page.getByRole('link', { name: '阅读算法解析' }).focus();
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/ppo\/$/);
@@ -49,4 +50,18 @@ test('200% 缩放后的阅读栏仍可操作，主题选择保持一致', async 
   await page.locator('starlight-theme-select select:visible').selectOption('dark');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+});
+
+
+test('窄屏可从文章的前置知识进入关联图谱并返回文章', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const slug = 'llm-base/agent-systems/agent-harness-and-skills';
+  await page.goto(slug + '/');
+  const relations = page.getByRole('navigation', { name: '知识关联' });
+  await expect(relations.getByRole('link', { name: '智能体执行循环' })).toBeVisible();
+  await relations.getByRole('link', { name: '在图谱中查看' }).click();
+  const detail = page.getByRole('complementary', { name: '知识点详情' });
+  await expect(detail.getByRole('heading', { name: '智能体运行框架与技能' })).toBeVisible();
+  await detail.getByRole('link', { name: '打开页面' }).click();
+  await expect(page).toHaveURL(new RegExp(slug + '/$'));
 });

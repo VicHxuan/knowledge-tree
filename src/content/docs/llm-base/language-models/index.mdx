@@ -1,0 +1,24 @@
+---
+title: "语言模型与任务适配"
+description: "从下一词元预测到提示设计、上下文选择和监督微调。"
+sidebar:
+  order: 1
+---
+
+import TopicIndex from '../../../../components/TopicIndex.astro';
+
+## 板块定位
+
+给定一段论文原文和一条待核验结论，语言模型生成判断及其理由。结果同时取决于本轮输入的证据和模型训练得到的参数。
+
+## 阅读主线
+
+先追踪一个词元如何成为下一步输入，再组织任务指令、原文片段与引用格式。有一批标注样本后，可以训练模型遵循同一核验标准，并用留出的论文评估它。
+
+## 主题目录
+
+<TopicIndex prefix="llm-base/language-models" />
+
+## 下一步
+
+继续阅读[检索增强生成](/knowledge-tree/llm-base/retrieval-and-tools/retrieval-augmented-generation/)，把每轮所需的证据从论文库取入上下文。模型结构可参阅[注意力机制与 Transformer](/knowledge-tree/learning-based-planning/neural-network-architectures/attention-transformer/)。

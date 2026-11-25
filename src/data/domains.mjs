@@ -1,5 +1,5 @@
 /**
- * domains.mjs — 六大知识领域的单一事实源（single source of truth）。
+ * domains.mjs — 知识领域的单一事实源（single source of truth）。
  *
  * 消费方：
  *   - astro.config.mjs          侧边栏内容分组（label + 目录 id）
@@ -60,6 +60,14 @@ export const DOMAINS = [
 		icon: 'rocket',
 		color: '#f87171',
 		blurb: '遥控链路、机载导航接口与分阶段验证。',
+	},
+	{
+		id: 'llm-base',
+		tsDir: '07_llm-base',
+		label: '大语言模型基础与应用',
+		icon: 'open-book',
+		color: '#2dd4bf',
+		blurb: '从语言模型生成、证据检索与工具调用，到智能体执行与协作。',
 	},
 ];
 

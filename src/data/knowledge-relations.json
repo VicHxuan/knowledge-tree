@@ -650,6 +650,61 @@
       "type": "prerequisite",
       "from": "mathematics/calculus-optimization/gradient-jacobian-hessian",
       "to": "learning-based-planning/rl-algorithms/model-based-rl/differentiable-policy-optimization"
+    },
+    {
+      "from": "learning-based-planning/neural-network-architectures/attention-transformer",
+      "to": "llm-base/language-models/language-model-inference",
+      "type": "related"
+    },
+    {
+      "from": "llm-base/language-models/language-model-inference",
+      "to": "llm-base/language-models/prompt-and-context",
+      "type": "prerequisite"
+    },
+    {
+      "from": "llm-base/language-models/language-model-inference",
+      "to": "llm-base/language-models/supervised-fine-tuning",
+      "type": "prerequisite"
+    },
+    {
+      "from": "llm-base/language-models/prompt-and-context",
+      "to": "llm-base/language-models/supervised-fine-tuning",
+      "type": "related"
+    },
+    {
+      "from": "llm-base/language-models/prompt-and-context",
+      "to": "llm-base/retrieval-and-tools/retrieval-augmented-generation",
+      "type": "prerequisite"
+    },
+    {
+      "from": "llm-base/language-models/prompt-and-context",
+      "to": "llm-base/retrieval-and-tools/function-calling",
+      "type": "prerequisite"
+    },
+    {
+      "from": "llm-base/retrieval-and-tools/retrieval-augmented-generation",
+      "to": "llm-base/retrieval-and-tools/function-calling",
+      "type": "related"
+    },
+    {
+      "from": "llm-base/retrieval-and-tools/function-calling",
+      "to": "llm-base/retrieval-and-tools/model-context-protocol",
+      "type": "prerequisite"
+    },
+    {
+      "from": "llm-base/retrieval-and-tools/function-calling",
+      "to": "llm-base/agent-systems/agent-loop",
+      "type": "prerequisite"
+    },
+    {
+      "from": "llm-base/agent-systems/agent-loop",
+      "to": "llm-base/agent-systems/agent-harness-and-skills",
+      "type": "prerequisite"
+    },
+    {
+      "from": "llm-base/agent-systems/agent-harness-and-skills",
+      "to": "llm-base/agent-systems/multi-agent-systems",
+      "type": "prerequisite"
     }
   ]
 }

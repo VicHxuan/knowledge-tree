@@ -1,0 +1,24 @@
+---
+title: "检索与工具接入"
+description: "从论文索引取得可定位的原文，通过工具接口把结果交给模型。"
+sidebar:
+  order: 2
+---
+
+import TopicIndex from '../../../../components/TopicIndex.astro';
+
+## 板块定位
+
+给模型一个论文标题，它还需要看到具体段落才能核验引用。检索系统负责找到段落，工具接口负责把查询请求送到系统并返回结果。
+
+## 阅读主线
+
+先沿文档入库和在线检索两条流程追踪一段证据，再观察一次函数调用的参数、执行方和返回值。需要让多个宿主复用同一服务时，通过 MCP 发现并调用它提供的工具。
+
+## 主题目录
+
+<TopicIndex prefix="llm-base/retrieval-and-tools" />
+
+## 下一步
+
+从[智能体执行循环](/knowledge-tree/llm-base/agent-systems/agent-loop/)继续，观察第一次查到的段落证据不足时，系统如何发起下一次查询。

@@ -1,0 +1,87 @@
+---
+import { NODE_BY_ID, prerequisitesOf, dependentsOf, relatedOf } from '../data/relations-view.mjs';
+interface Props { inline?: boolean }
+const { inline = false } = Astro.props;
+const slug = Astro.locals.starlightRoute.id;
+const resolve = (ids: string[]) => ids.map((id) => NODE_BY_ID.get(id)).filter(Boolean);
+const prereqs = resolve(prerequisitesOf(slug));
+const dependents = resolve(dependentsOf(slug));
+const related = resolve(relatedOf(slug));
+
+/** 关联胶囊每节最多直接展示数，超出折叠进 details（当前图谱关联稀疏，阈值只作兜底） */
+const CAP = 8;
+const sections = [
+	{ key: 'prereqs', title: '前置知识', items: prereqs },
+	{ key: 'dependents', title: '后续依赖', items: dependents },
+	{ key: 'related', title: '相关主题', items: related },
+].filter((s) => s.items.length > 0);
+
+const SITE_BASE = '/knowledge-tree';
+---
+
+{
+	sections.length > 0 && (
+		<nav class:list={["kt-relations", { "kt-inline-relations": inline }]} aria-label="知识关联">
+			{sections.map((s) => (
+				<section>
+					<h2>{s.title}</h2>
+					<ul>
+						{s.items.slice(0, CAP).map((n) => (
+							<li>
+								{n.status === 'published' ? (
+									<a href={`${SITE_BASE}/${n.id}/`}>{n.label}</a>
+								) : (
+									<span class="kt-draft">
+										{n.label} <span>· 撰写中</span>
+									</span>
+								)}
+							</li>
+						))}
+					</ul>
+					{s.items.length > CAP && (
+						<details class="kt-more">
+							<summary>展开全部 {s.items.length} 项</summary>
+							<ul>
+								{s.items.slice(CAP).map((n) => (
+									<li>
+										{n.status === 'published' ? (
+											<a href={`${SITE_BASE}/${n.id}/`}>{n.label}</a>
+										) : (
+											<span class="kt-draft">
+												{n.label} <span>· 撰写中</span>
+											</span>
+										)}
+									</li>
+								))}
+							</ul>
+						</details>
+					)}
+				</section>
+			))}
+			<a class="kt-open-in-map" href={`${SITE_BASE}/knowledge-map/?view=dependency&node=${slug}`}>
+				在图谱中查看 →
+			</a>
+		</nav>
+	)
+}
+
+
+<style>
+  .kt-relations { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--kt-line); }
+  .kt-relations h2 { font-family: var(--sl-font-body); font-size: .8125rem; font-weight: 600; color: var(--kt-muted); margin: 0 0 .5rem; }
+  .kt-relations section + section { margin-top: 1rem; }
+  .kt-relations ul { list-style: none; margin: 0; padding: 0; }
+  .kt-relations li { font-size: .8125rem; line-height: 1.6; margin-bottom: .25rem; }
+  .kt-relations a { display: inline-block; color: var(--kt-ink); text-decoration: none; padding-block: .2rem; }
+  .kt-relations a:hover { color: var(--kt-accent); text-decoration: underline; text-underline-offset: .2em; }
+  .kt-draft { color: var(--kt-muted); }
+  .kt-more summary { font-size: .8125rem; cursor: pointer; padding-block: .5rem; }
+  .kt-open-in-map { margin-top: .75rem; font-size: .8125rem; }
+  .kt-inline-relations { margin-block: 2rem; }
+  @media (min-width: 36rem) and (max-width: 71.999rem) {
+    .kt-inline-relations { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 1rem; }
+    .kt-inline-relations section + section { margin: 0; }
+    .kt-inline-relations .kt-open-in-map { grid-column: 1 / -1; }
+  }
+  @media (min-width: 72rem), print { .kt-inline-relations { display: none; } }
+</style>

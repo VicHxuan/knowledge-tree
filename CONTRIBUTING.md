@@ -6,7 +6,7 @@
 |---|---|
 | 技术正文，包括草稿 | `tech_stack/` 原件；遵循[六模块模板](tech_stack/TECHNICAL_ARTICLE_TEMPLATE.md) |
 | 文章标题、路由、发布状态、排序 | `src/data/content-map.json` |
-| 六大领域 | `src/data/domains.mjs` |
+| 知识领域 | `src/data/domains.mjs` |
 | 前置和相关关系 | `src/data/knowledge-relations.json` 的 edges |
 | 旧网址兼容 | `src/data/redirects.json` |
 | 分类导读、学习路径、项目页 | `src/content/docs/` 中的手写 MD/MDX |

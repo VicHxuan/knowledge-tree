@@ -1,0 +1,26 @@
+---
+title: "大语言模型基础与应用"
+description: "以论文核验为例，连接模型推理、检索、工具与智能体。"
+sidebar:
+  order: 1
+---
+
+import TopicIndex from '../../../components/TopicIndex.astro';
+
+## 板块定位
+
+一条知识树草稿写道：“LoRA 在训练时冻结预训练权重。”要给这句话补上可靠引用，需要找到支持它的原文，判断证据是否覆盖整句话，再把引用写回草稿。这个任务把模型的一次生成与完整应用的执行过程连了起来。
+
+## 阅读主线
+
+1. **一次模型调用。** 从[语言模型与生成推理](/knowledge-tree/llm-base/language-models/language-model-inference/)进入[提示设计与上下文构建](/knowledge-tree/llm-base/language-models/prompt-and-context/)，看模型收到哪些材料、如何生成判断。
+2. **引入外部证据。** 用[检索增强生成](/knowledge-tree/llm-base/retrieval-and-tools/retrieval-augmented-generation/)定位相关段落，通过[函数调用](/knowledge-tree/llm-base/retrieval-and-tools/function-calling/)执行查询并把结果交还模型。
+3. **完成多步任务。** 用[智能体执行循环](/knowledge-tree/llm-base/agent-systems/agent-loop/)根据证据决定继续检索或交付草稿，再读[运行框架与技能](/knowledge-tree/llm-base/agent-systems/agent-harness-and-skills/)，理解跨轮状态与写作规范如何复用。
+
+## 主题目录
+
+<TopicIndex prefix="llm-base" />
+
+## 下一步
+
+需要从标注样本更新参数时阅读[监督微调](/knowledge-tree/llm-base/language-models/supervised-fine-tuning/)。把检索服务接入不同应用时阅读[MCP](/knowledge-tree/llm-base/retrieval-and-tools/model-context-protocol/)。多篇原文可分别核验时阅读[多智能体协作](/knowledge-tree/llm-base/agent-systems/multi-agent-systems/)。
