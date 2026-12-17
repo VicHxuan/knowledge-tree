@@ -42,6 +42,24 @@
   },
   "recent": [
     {
+      "slug": "real-flight/quadrotor-dynamics-and-control-modeling",
+      "title": "四旋翼动力学与飞控响应建模",
+      "domain": "real-flight",
+      "date": "2026-12-17"
+    },
+    {
+      "slug": "real-flight/real-to-sim-parameter-identification",
+      "title": "Real-to-Sim 参数辨识",
+      "domain": "real-flight",
+      "date": "2026-12-17"
+    },
+    {
+      "slug": "real-flight/sim-to-real-latency-configuration",
+      "title": "Sim-to-Real 飞行链路延迟配置",
+      "domain": "real-flight",
+      "date": "2026-12-17"
+    },
+    {
       "slug": "llm-base/agent-systems/agent-harness-and-skills",
       "title": "智能体运行框架与技能",
       "domain": "llm-base",
@@ -50,24 +68,6 @@
     {
       "slug": "llm-base/agent-systems/agent-loop",
       "title": "智能体执行循环",
-      "domain": "llm-base",
-      "date": "2026-11-25"
-    },
-    {
-      "slug": "llm-base/agent-systems/multi-agent-systems",
-      "title": "多智能体协作",
-      "domain": "llm-base",
-      "date": "2026-11-25"
-    },
-    {
-      "slug": "llm-base/language-models/language-model-inference",
-      "title": "语言模型与生成推理",
-      "domain": "llm-base",
-      "date": "2026-11-25"
-    },
-    {
-      "slug": "llm-base/language-models/prompt-and-context",
-      "title": "提示设计与上下文构建",
       "domain": "llm-base",
       "date": "2026-11-25"
     }
@@ -124,6 +124,9 @@
     "engineering-tools/px4-ros/ros1": "2026-11-18",
     "real-flight/remote-control-setup": "2026-11-18",
     "real-flight/navigation-system-integration": "2026-11-18",
+    "real-flight/quadrotor-dynamics-and-control-modeling": "2026-12-17",
+    "real-flight/real-to-sim-parameter-identification": "2026-12-17",
+    "real-flight/sim-to-real-latency-configuration": "2026-12-17",
     "engineering-tools/git-manual": "2026-11-06",
     "engineering-tools/ppo-in-multi-gpu/multi-gpu-training-deployment-guide": "2026-11-18",
     "mathematics/linear-algebra-geometry/matrix-decomposition": "2026-11-16",
