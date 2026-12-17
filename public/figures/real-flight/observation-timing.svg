@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-labelledby="f05-title f05-desc">
+  <title id="f05-title">异步观测的选择与指令采用时间</title>
+  <desc id="f05-desc">时间从左向右。冻结观测前已有惯性样本和前一帧可用，后一帧虽然已经采集，却在冻结后才到达。策略使用的视觉帧比惯性样本更早采集，指令在推理与提交后才被飞控采用。</desc>
+  <defs>
+    <marker id="f05-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#192e38"/></marker>
+  </defs>
+  <rect width="760" height="400" fill="white"/>
+  <g font-family="'Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="18" fill="#192e38">
+    <rect x="110" y="48" width="340" height="222" fill="#edf5f2"/>
+    <g stroke="#c6d7d4" stroke-width="1.5">
+      <path d="M110 105H724 M110 178H724 M110 247H724"/>
+    </g>
+    <path d="M450 45V326" stroke="#192e38" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="450" y="31" font-weight="600" text-anchor="middle">观测冻结</text>
+    <g text-anchor="end">
+      <text x="94" y="112">惯性样本</text>
+      <text x="99" y="185" font-size="16">视觉帧 k</text>
+      <text x="99" y="254" font-size="16">视觉帧 k+1</text>
+      <text x="94" y="322">控制指令</text>
+    </g>
+    <g stroke="#00675e" fill="none">
+      <path d="M310 105H389 M134 178H285" stroke-width="4"/>
+      <path d="M389 105H450 M285 178H450" stroke-width="3" stroke-dasharray="6 5"/>
+      <g stroke-width="1.5"><path d="M310 82V74H450V82"/><path d="M134 155V147H450V155"/></g>
+      <g stroke-width="3">
+        <circle cx="310" cy="105" r="6" fill="white"/>
+        <circle cx="134" cy="178" r="6" fill="white"/>
+        <circle cx="389" cy="105" r="6" fill="#00675e"/>
+        <circle cx="285" cy="178" r="6" fill="#00675e"/>
+      </g>
+    </g>
+    <g fill="#00675e" text-anchor="middle" font-size="16">
+      <text x="380" y="66">惯性数据年龄</text>
+      <text x="292" y="139">视觉数据年龄</text>
+    </g>
+    <text x="466" y="112" fill="#00675e">本拍选用</text>
+    <text x="466" y="185" fill="#00675e">本拍选用</text>
+    <g stroke="#ad441c">
+      <path d="M316 247H530" stroke-width="4"/>
+      <g stroke-width="3">
+        <circle cx="316" cy="247" r="6" fill="white"/>
+        <circle cx="530" cy="247" r="6" fill="#ad441c"/>
+      </g>
+    </g>
+    <text x="544" y="236" fill="#ad441c">冻结后才可用</text>
+    <g fill="none" stroke="#192e38" stroke-width="2">
+      <path d="M111 315H737" marker-end="url(#f05-arrow)"/>
+      <path d="M573 306V324M690 306V324"/>
+    </g>
+    <g fill="#192e38">
+      <circle cx="450" cy="315" r="5"/><circle cx="573" cy="315" r="5"/><circle cx="690" cy="315" r="5"/>
+      <g font-size="16" text-anchor="middle">
+        <text x="510" y="301">推理与映射</text>
+        <text x="631" y="301">传输与等待</text>
+        <text x="573" y="346">提交指令</text>
+        <text x="690" y="346">飞控首次采用</text>
+      </g>
+    </g>
+    <g stroke="#49616b" stroke-width="2.5">
+      <circle cx="121" cy="373" r="5.5" fill="white"/>
+      <circle cx="225" cy="373" r="5.5" fill="#49616b"/>
+      <path d="M330 373H367" stroke-width="3"/>
+      <path d="M514 373H551" stroke-dasharray="5 4"/>
+    </g>
+    <g font-size="16" fill="#49616b">
+      <text x="137" y="379">采集</text>
+      <text x="241" y="379">可用</text>
+      <text x="378" y="379">处理与回传</text>
+      <text x="562" y="379">缓存等待</text>
+    </g>
+  </g>
+</svg>

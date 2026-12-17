@@ -567,6 +567,51 @@
       "type": "related"
     },
     {
+      "from": "mathematics/dynamics/rigid-body-dynamics",
+      "to": "real-flight/quadrotor-dynamics-and-control-modeling",
+      "type": "prerequisite"
+    },
+    {
+      "from": "classical-planning-control/tracking-control/pid",
+      "to": "real-flight/quadrotor-dynamics-and-control-modeling",
+      "type": "prerequisite"
+    },
+    {
+      "from": "real-flight/quadrotor-dynamics-and-control-modeling",
+      "to": "real-flight/real-to-sim-parameter-identification",
+      "type": "prerequisite"
+    },
+    {
+      "from": "real-flight/navigation-system-integration",
+      "to": "real-flight/real-to-sim-parameter-identification",
+      "type": "prerequisite"
+    },
+    {
+      "from": "real-flight/real-to-sim-parameter-identification",
+      "to": "real-flight/sim-to-real-latency-configuration",
+      "type": "prerequisite"
+    },
+    {
+      "from": "classical-planning-control/tracking-control/tracking-latency-and-actuator-dynamics",
+      "to": "real-flight/sim-to-real-latency-configuration",
+      "type": "related"
+    },
+    {
+      "from": "simulation-evaluation/simulation-environment/simulation-timing-and-interfaces",
+      "to": "real-flight/sim-to-real-latency-configuration",
+      "type": "related"
+    },
+    {
+      "from": "real-flight/real-to-sim-parameter-identification",
+      "to": "simulation-evaluation/sim-to-real/sim-to-real-gap",
+      "type": "related"
+    },
+    {
+      "from": "real-flight/sim-to-real-latency-configuration",
+      "to": "simulation-evaluation/sim-to-real/sim-to-real-gap",
+      "type": "related"
+    },
+    {
       "type": "prerequisite",
       "from": "learning-based-planning/rl-algorithms/model-based-rl/model-based-rl-foundations",
       "to": "learning-based-planning/rl-algorithms/model-based-rl/dyna"

@@ -59,7 +59,7 @@ export const DOMAINS = [
 		label: '真机飞行',
 		icon: 'rocket',
 		color: '#f87171',
-		blurb: '遥控链路、机载导航接口与分阶段验证。',
+		blurb: '遥控与导航部署、四旋翼建模、参数辨识与链路延迟。',
 	},
 	{
 		id: 'llm-base',

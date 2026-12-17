@@ -512,6 +512,36 @@
       "description": "机载导航沿“传感器 → 状态估计 → 观测构造 → 规划推理 → 轨迹解码 → 控制执行”闭环运行"
     },
     {
+      "source": "tech_stack/06_real-flight/03_quadrotor-dynamics-and-control-modeling.md",
+      "output": "src/content/docs/real-flight/quadrotor-dynamics-and-control-modeling.md",
+      "slug": "real-flight/quadrotor-dynamics-and-control-modeling",
+      "title": "四旋翼动力学与飞控响应建模",
+      "label": "四旋翼动力学与飞控响应建模",
+      "order": 3,
+      "status": "published",
+      "description": "从总推力和角速度指令出发，经 PID、混控、推力映射与电机响应，计算四旋翼的受力与运动。"
+    },
+    {
+      "source": "tech_stack/06_real-flight/04_real-to-sim-parameter-identification.md",
+      "output": "src/content/docs/real-flight/real-to-sim-parameter-identification.md",
+      "slug": "real-flight/real-to-sim-parameter-identification",
+      "title": "Real-to-Sim 参数辨识",
+      "label": "Real-to-Sim 参数辨识",
+      "order": 4,
+      "status": "published",
+      "description": "结合台架测量与飞行记录辨识惯量、推力曲面、电机动态和飞控参数，再用独立航次验证模型。"
+    },
+    {
+      "source": "tech_stack/06_real-flight/05_sim-to-real-latency-configuration.md",
+      "output": "src/content/docs/real-flight/sim-to-real-latency-configuration.md",
+      "slug": "real-flight/sim-to-real-latency-configuration",
+      "title": "Sim-to-Real 飞行链路延迟配置",
+      "label": "Sim-to-Real 飞行链路延迟配置",
+      "order": 5,
+      "status": "published",
+      "description": "沿观测采集、策略推理、飞控读取和电调执行追踪时延，配置仿真中的采样、缓存与指令队列。"
+    },
+    {
       "source": "tech_stack/04_engineering-tools/01_git-manual.md",
       "output": "src/content/docs/engineering-tools/git-manual.md",
       "slug": "engineering-tools/git-manual",

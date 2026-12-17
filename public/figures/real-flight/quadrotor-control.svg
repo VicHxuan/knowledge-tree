@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 406" width="760" height="406" role="img" aria-labelledby="f03-title f03-desc">
+  <title id="f03-title">总推力与角速度双通道控制</title>
+  <desc id="f03-desc">总推力份额经推力逆映射得到基础指令，期望角速度与测得角速度的误差经 PID 形成差动指令。混控后各电机指令经过油门标定和推力映射得到目标推力，实际推力经电机动态产生，改变刚体运动。陀螺仪将角速度反馈至误差计算。</desc>
+  <defs>
+    <marker id="f03-teal" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L9 4 0 8Z" fill="#00675e"/></marker>
+    <marker id="f03-rust" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L9 4 0 8Z" fill="#ad441c"/></marker>
+    <marker id="f03-ink" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L9 4 0 8Z" fill="#192e38"/></marker>
+  </defs>
+  <rect width="760" height="406" fill="white"/>
+  <g font-family="'Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="18" fill="#192e38">
+    <g fill="#edf5f2" stroke="#00675e" stroke-width="1.5"><rect x="205" y="34" width="132" height="58"/></g>
+    <g fill="#fff6f0" stroke="#ad441c" stroke-width="1.5"><rect x="205" y="137" width="132" height="58"/><circle cx="161" cy="166" r="14"/></g>
+    <g stroke="#192e38" stroke-width="1.5" fill="white">
+      <rect x="470" y="34" width="76" height="161" fill="#edf5f2"/>
+      <rect x="612" y="66" width="126" height="96"/>
+      <rect x="612" y="238" width="126" height="58"/>
+      <rect x="398" y="238" width="126" height="58"/>
+      <rect x="212" y="238" width="106" height="58"/>
+      <rect x="103" y="326" width="116" height="58"/>
+    </g>
+    <g stroke-width="2" fill="none">
+      <path d="M337 63H467" stroke="#00675e" marker-end="url(#f03-teal)"/>
+      <path d="M135 63H202" stroke="#00675e" marker-end="url(#f03-teal)"/>
+      <g stroke="#ad441c" marker-end="url(#f03-rust)">
+        <path d="M130 166H145"/><path d="M175 166H202"/><path d="M337 166H467"/>
+        <path d="M265 296V355H222"/><path d="M161 326V183"/>
+      </g>
+      <g stroke="#192e38" marker-end="url(#f03-ink)">
+        <path d="M546 115H609"/><path d="M675 162V235"/><path d="M612 267H527"/><path d="M398 267H321"/>
+      </g>
+    </g>
+    <text x="13" y="70" font-size="17" fill="#00675e">总推力份额 <tspan font-style="italic">c</tspan></text>
+    <text x="13" y="173" font-size="17" fill="#ad441c">期望角速度 ω*</text>
+    <g text-anchor="middle">
+      <g fill="#00675e">
+        <text x="271" y="70" font-weight="600">推力逆映射</text>
+        <text x="404" y="48" font-size="16">基础指令 d₀</text>
+      </g>
+      <g fill="#ad441c">
+        <text x="161" y="172" font-family="Georgia,serif" font-size="20">Σ</text>
+        <text x="180" y="202" font-size="23">−</text>
+        <text x="271" y="173" font-weight="600">角速度 PID</text>
+        <text x="403" y="151" font-size="16">差动指令 Δdᵢ</text>
+        <text x="280" y="329">ω</text>
+        <text x="97" y="273" font-size="16">测得角速度</text>
+      </g>
+      <text x="508" y="106" font-weight="600">混控</text>
+      <text x="508" y="135" font-weight="600">与限幅</text>
+      <text x="578" y="102" font-style="italic">dᵢ</text>
+      <text x="675" y="100">油门标定</text>
+      <text x="675" y="123" font-size="16" fill="#49616b">↓ uᵢ</text>
+      <text x="675" y="148">推力映射</text>
+      <text x="675" y="274">电机动态</text>
+      <text x="569" y="254" font-style="italic">Tᵢ</text>
+      <text x="461" y="274">力与力矩</text>
+      <text x="358" y="254" font-style="italic">F, M</text>
+      <text x="265" y="274">刚体运动</text>
+      <text x="161" y="362">陀螺仪</text>
+    </g>
+    <text x="689" y="205" font-style="italic">Tᵢ*</text>
+  </g>
+</svg>

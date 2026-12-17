@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 372" width="760" height="372" role="img" aria-labelledby="f04-title f04-desc">
+  <title id="f04-title">分档电压试验与公共斜率辨识</title>
+  <desc id="f04-desc">左图以电压和等效总推力的对数为坐标。油门越高，直线截距越大。右图将两轴在各自油门档内去均值，理想模型的直线重合并经过原点，公共斜率为电压指数 K₂。</desc>
+  <defs>
+    <marker id="f04-arrow" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L9 4 0 8Z" fill="#49616b"/></marker>
+  </defs>
+  <rect width="760" height="372" fill="white"/>
+  <g font-family="'Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="18" fill="#192e38">
+    <path d="M375 24V345" stroke="#cfdeda"/>
+    <g text-anchor="middle">
+      <text x="191" y="36" font-size="20" font-weight="600">固定油门，改变电压</text>
+      <text x="566" y="36" font-size="20" font-weight="600">按油门档分别去均值</text>
+    </g>
+    <g fill="none" stroke="#49616b" stroke-width="1.5" marker-end="url(#f04-arrow)">
+      <path d="M54 286V84"/><path d="M54 286H344"/>
+      <path d="M563 294V84"/><path d="M405 197H727"/>
+    </g>
+    <g fill="#49616b" font-size="17">
+      <text x="33" y="71">ln F₄</text>
+      <text x="306" y="310">ln V</text>
+      <text x="563" y="70" text-anchor="middle">去均值的 ln F₄</text>
+      <text x="725" y="222" text-anchor="end">去均值的 ln V</text>
+    </g>
+    <g stroke-width="3" fill="none">
+      <path d="M76 175L257 88" stroke="#00675e"/>
+      <path d="M76 220L257 133" stroke="#497772" stroke-dasharray="9 4"/>
+      <path d="M76 265L257 178" stroke="#ad441c" stroke-dasharray="3 4"/>
+    </g>
+    <g font-size="16">
+      <text x="269" y="94" fill="#00675e">高油门</text>
+      <text x="269" y="139" fill="#497772">中油门</text>
+      <text x="269" y="184" fill="#ad441c">低油门</text>
+    </g>
+    <g fill="none" stroke="#ad441c">
+      <path d="M578 189.8H685V138.4Z" fill="#fff1e7" stroke="none"/>
+      <path d="M578 189.8H685V138.4" stroke-dasharray="5 3" stroke-width="2"/>
+      <path d="M677 189.8V181.8H685" stroke-width="1.5"/>
+      <path d="M617 134L626 155" stroke-width="1.5"/>
+    </g>
+    <path d="M423 264.3L703 129.7" stroke="#00675e" fill="none" stroke-width="3.25"/>
+    <text x="581" y="122" fill="#ad441c" font-size="17">斜率 K₂</text>
+    <g text-anchor="middle" fill="#49616b" font-size="17">
+      <text x="191" y="346">油门 u 决定各档截距</text>
+      <text x="566" y="346">各档共享同一个电压指数</text>
+    </g>
+  </g>
+</svg>
