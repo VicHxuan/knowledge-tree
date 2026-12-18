@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 487" width="800" height="487" role="img" aria-labelledby="lat-title lat-desc">
+  <title id="lat-title">同一帧图像在两个控制时钟下的采用时间</title>
+  <desc id="lat-desc">图像在 0 毫秒采集。上排的视觉结果在 13 毫秒就绪，策略在 20 毫秒选帧，24 毫秒返回动作，飞控在 27 毫秒更新目标。内环在 30 毫秒读取，31 毫秒发出电机指令，32 毫秒由电调采用。下排在 21 毫秒才就绪，错过 20 毫秒的读取。在原图像仍被选中的条件下，随后事件依次发生于 40、44、47、50、51、52 毫秒。</desc>
+  <defs>
+    <marker id="lat-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L8 4 0 8Z" fill="#728b88"/>
+    </marker>
+    <g id="lat-transitions" stroke="#728b88" stroke-width="1.5" marker-end="url(#lat-arrow)">
+      <path d="M165 0h26"/><path d="M251 0h26"/><path d="M337 0h26"/><path d="M423 0h26"/><path d="M509 0h26"/><path d="M595 0h26"/><path d="M681 0h26"/>
+    </g>
+  </defs>
+  <rect width="800" height="487" fill="white"/>
+  <g font-family="'Noto Sans CJK SC','Microsoft YaHei',sans-serif" fill="#192e38" text-anchor="middle" font-size="17" style="font-variant-numeric:tabular-nums">
+    <text x="20" y="34" font-weight="700" font-size="22" text-anchor="start">从图像采集到电调采用</text>
+    <text x="778" y="33" text-anchor="end" fill="#49616b">策略每 20 ms 选帧，内环每 5 ms 读取目标</text>
+    <path d="M128 89V279M185.5 89V279M243 89V279M300.5 89V279M358 89V279M415.5 89V279M473 89V279M530.5 89V279M588 89V279M645.5 89V279M703 89V279M760.5 89V279" fill="none" stroke="#dce6e4" stroke-width="1.3" stroke-dasharray="3 5"/>
+    <path d="M128 89V279M358 89V279M588 89V279" stroke="#7fa79c" stroke-width="1.7" stroke-dasharray="5 4"/>
+    <path d="M128 89H760.5M128 82V89M185.5 82V89M243 82V89M300.5 82V89M358 82V89M415.5 82V89M473 82V89M530.5 82V89M588 82V89M645.5 82V89M703 82V89M760.5 82V89" fill="none" stroke="#526c73" stroke-width="1.6"/>
+    <g fill="#49616b" font-size="16">
+      <text x="62" y="73">时间 / ms</text>
+      <text x="128" y="73" fill="#00675e" font-weight="700">0</text>
+      <text x="185.5" y="73">5</text>
+      <text x="243" y="73">10</text>
+      <text x="300.5" y="73">15</text>
+      <text x="358" y="73" fill="#00675e" font-weight="700">20</text>
+      <text x="415.5" y="73">25</text>
+      <text x="473" y="73">30</text>
+      <text x="530.5" y="73">35</text>
+      <text x="588" y="73" fill="#00675e" font-weight="700">40</text>
+      <text x="645.5" y="73">45</text>
+      <text x="703" y="73">50</text>
+      <text x="760.5" y="73">55</text>
+    </g>
+    <g stroke-width="1.5">
+      <path d="M128 136H277.5V178H128ZM128 232H369.5V274H128Z" stroke="#526c73" fill="#f1f5f6"/>
+      <path d="M277.5 136H358V178H277.5ZM369.5 232H588V274H369.5Z" stroke="#ad441c" fill="#fff4eb"/>
+      <path d="M358 136H496V178H358ZM588 232H726V274H588Z" stroke="#00675e" fill="#e6f3ee"/>
+    </g>
+    <g font-weight="600">
+      <text x="62" y="163">赶上选帧</text>
+      <text x="62" y="259">错过一轮</text>
+    </g>
+    <text x="203" y="163">视觉处理 13 ms</text>
+    <text x="249" y="259">视觉处理 21 ms</text>
+    <g fill="#ad441c" font-weight="600">
+      <text x="318" y="163">等 7 ms</text>
+      <text x="479" y="259">等待选帧 19 ms</text>
+    </g>
+    <g fill="#00675e">
+      <text x="427" y="163">选帧后 12 ms</text>
+      <text x="657" y="259">选帧后 12 ms</text>
+    </g>
+    <g font-size="16" font-weight="600" stroke="white" stroke-width="5" paint-order="stroke">
+      <text x="277.5" y="121" fill="#ad441c">13 就绪</text>
+      <text x="358" y="121" fill="#00675e">20 选帧</text>
+      <text x="496" y="121" fill="#00675e">32 采用</text>
+      <text x="369.5" y="217" fill="#ad441c">21 就绪</text>
+      <text x="588" y="217" fill="#00675e">40 选帧</text>
+      <text x="726" y="217" fill="#00675e">52 采用</text>
+    </g>
+    <g fill="#ad441c">
+      <circle cx="277.5" cy="136" r="4.5"/><circle cx="369.5" cy="232" r="4.5"/>
+    </g>
+    <g fill="#00675e">
+      <circle cx="358" cy="136" r="4.5"/><circle cx="496" cy="136" r="4.5"/>
+      <circle cx="588" cy="232" r="4.5"/><circle cx="726" cy="232" r="4.5"/>
+    </g>
+    <path d="M20 301H780M20 348H780M20 397H780" stroke="#c1d2cf" stroke-width="1.3"/>
+    <g font-size="16" font-weight="600">
+      <text x="52" y="332">时刻 / ms</text>
+      <text x="135" y="332">图像采集</text>
+      <text x="221" y="332">视觉就绪</text>
+      <text x="307" y="332">策略选帧</text>
+      <text x="393" y="332">动作返回</text>
+      <text x="479" y="332">目标更新</text>
+      <text x="565" y="332">内环读取</text>
+      <text x="651" y="332">指令发出</text>
+      <text x="737" y="332">电调采用</text>
+    </g>
+    <g font-size="20" font-weight="600">
+      <text x="53" y="379" font-size="16">赶上选帧</text>
+      <use href="#lat-transitions" y="372"/>
+      <text x="135" y="379">0</text>
+      <text x="221" y="379" fill="#ad441c">13</text>
+      <text x="307" y="379" fill="#00675e">20</text>
+      <text x="393" y="379">24</text>
+      <text x="479" y="379">27</text>
+      <text x="565" y="379">30</text>
+      <text x="651" y="379">31</text>
+      <text x="737" y="379" fill="#00675e">32</text>
+    </g>
+    <g font-size="20" font-weight="600">
+      <text x="53" y="425" font-size="16">错过一轮</text>
+      <use href="#lat-transitions" y="418"/>
+      <text x="135" y="425">0</text>
+      <text x="221" y="425" fill="#ad441c">21</text>
+      <text x="307" y="425" fill="#00675e">40</text>
+      <text x="393" y="425">44</text>
+      <text x="479" y="425">47</text>
+      <text x="565" y="425">50</text>
+      <text x="651" y="425">51</text>
+      <text x="737" y="425" fill="#00675e">52</text>
+    </g>
+    <text x="400" y="472" font-size="18" font-weight="600">若策略仍选中原帧，视觉结果晚 <tspan fill="#ad441c">8 ms</tspan> 就绪，电调晚 <tspan fill="#00675e">20 ms</tspan> 采用指令。</text>
+  </g>
+</svg>

@@ -2,17 +2,19 @@
 
 ## 1. 概述
 
-轨迹参数化将连续时间运动表示为有限维变量，使边界条件、平滑性和运动约束能够进入数值优化。核心选择是用哪些变量决定曲线，以及时间如何参与优化。
+从 0 米直线飞到 2 米，起点和终点都要静止。[路径搜索](../02_path-search/01_heuristic-search.md)能给出一条无碰撞直线，控制器还需要知道每一拍的位置、速度与加速度。指定一组曲线参数和飞行时长，就能在任意时刻算出这些参考量。
 
 ## 2. 基础与定义
 
 ### 2.1 路径与轨迹
 
-路径 $p(s)$ 描述空间几何，轨迹 $p(t)$ 同时规定到达时间。路径与时间律 $s(t)$ 的组合满足
+路径 $p(s)$ 描述空间几何，轨迹 $p(t)$ 同时规定到达时间。令 $s$ 表示沿路径的进度，下标 $s$ 表示对进度求导。给定时间律 $s(t)$，对 $p(s(t))$ 连用两次链式法则，得到
 
 $$
 \dot p=p_s\dot s,\qquad \ddot p=p_{ss}\dot s^2+p_s\ddot s.
 $$
+
+第一项 $p_{ss}\dot s^2$ 来自路径切向随进度变化，第二项 $p_s\ddot s$ 来自推进速度的改变。对 $p(s)=2s$ 的直线，前一项为零，后一项仍然决定了起步和制动。
 
 ### 2.2 分段表示
 
@@ -22,18 +24,18 @@ $$
 
 ### 3.1 基函数与边界变量
 
-多项式、Bézier 曲线与 B 样条均可写成基函数的线性组合：
+选定一组已知的标量基函数 $B_j$，用待求的向量系数 $c_j$ 调节各方向上的形状。多项式、Bézier 曲线与 B 样条都可写成线性组合。对局部时间逐项求导即可计算速度等参考量。
 
 $$
 p(\tau)=\sum_j B_j(\tau)c_j,\qquad
 p^{(k)}(\tau)=\sum_j B_j^{(k)}(\tau)c_j.
 $$
 
-系数表示直接优化 $c$；边界导数表示通过位置、速度和加速度等条件求解 $c$。固定时间时，线性边界条件构成 $Ac=b$。
+系数表示直接优化 $c$。边界导数表示通过位置、速度和加速度等条件求解 $c$。固定时间时，把每个端点处的基函数值或导数排成一行，右端写入规定的位置或导数，就得到线性方程 $Ac=b$。
 
 ### 3.2 时间归一化
 
-令 $u=\tau/T_i$，用 $\bar p_i(u)$ 表示曲线，则
+要把同一条曲线飞得更慢，可令 $u=\tau/T_i$，用 $\bar p_i(u)$ 表示归一化曲线。每次对时间求导都会乘 $du/d\tau=1/T_i$，积分换元又有 $d\tau=T_i\,du$，故
 
 $$
 p_i^{(k)}(\tau)=T_i^{-k}\bar p_i^{(k)}(u),\qquad
@@ -42,6 +44,22 @@ p_i^{(k)}(\tau)=T_i^{-k}\bar p_i^{(k)}(u),\qquad
 $$
 
 时间既改变导数约束，也改变平滑代价。拼接点要求 $C^r$ 连续时，对相邻段施加 $k=0,\ldots,r$ 阶导数相等。
+
+例如 2 米直线采用三次曲线，飞行时间从 2 秒增至 4 秒时，峰值速度从 1.5 降到 0.75 米每秒，加速度平方积分从 6 降到 0.75。
+
+<details class="kt-derivation" id="trajectory-cubic-time">
+<summary>两端静止的三次轨迹</summary>
+
+设 $\bar p(u)=a+bu+cu^2+du^3$。起点位置和速度为零给出 $a=b=0$。终点位置 2 米、速度零给出 $c+d=2$ 和 $2c+3d=0$，故 $c=6,d=-4$。对总时长 $T$，
+
+$$
+\dot p=\frac{12u(1-u)}{T},\qquad
+\ddot p=\frac{12(1-2u)}{T^2}.
+$$
+
+速度在 $u=1/2$ 时取最大值 $3/T$。将加速度平方积分，得 $144T^{-3}\int_0^1(1-2u)^2du=48/T^3$。这里两端的加速度仍非零。若还要求从悬停平滑接入，可增加端点条件并提高多项式次数。
+
+</details>
 
 ### 3.3 参数化方法
 
@@ -54,7 +72,7 @@ $$
 | MINCO | 中间位置与段时间 | 内层最小控制能量确定全部系数 |
 | 运动基元 | 控制序列与持续时间 | 通过动力学积分保证状态转移一致 |
 
-MINCO 的系数映射与梯度见[MINCO 参数化](06_minco-parameterization.md)。
+上例用端点条件反求幂基系数。[Bézier 曲线](03_bezier-bspline.md#bezier-cubic-example)可以用四个控制点表达同一条曲线。若还要优化中间点和各段时长，可由 [MINCO 参数化](06_minco-parameterization.md)求出系数及梯度。
 
 <details class="kt-derivation" id="parameter-count">
 <summary>参数维数</summary>
@@ -83,4 +101,4 @@ MINCO 的系数映射与梯度见[MINCO 参数化](06_minco-parameterization.md)
 
 - [微分平坦性与最小 Snap](02_differential-flatness-minimum-snap.md)
 - [Bézier 曲线与 B 样条](03_bezier-bspline.md)
-- [Wang 等：Geometrically Constrained Trajectory Optimization](https://arxiv.org/abs/2103.00190)
+- [Wang 等 · Geometrically Constrained Trajectory Optimization](https://arxiv.org/abs/2103.00190)

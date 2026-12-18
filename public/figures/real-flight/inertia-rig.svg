@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 394" width="760" height="394" role="img" aria-labelledby="rig-title rig-desc">
+  <title id="rig-title">四点称重与扭摆测量装置</title>
+  <desc id="rig-desc">左图俯视水平称重台。四个支点的竖直反力指向纸面外，以安装基准 O 定位支点和质心投影 C。右图从侧面看扭摆，机体固定在夹具上，质心 C 到竖直摆轴的水平距离为 b，扭簧刚度为 kₛ。空夹具和带机时分别测得周期 P₀ 和 P。</desc>
+  <defs>
+    <marker id="rig-axis" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L9 4 0 8Z" fill="#192e38"/></marker>
+    <marker id="rig-distance" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0 0L9 4 0 8Z" fill="#ad441c"/></marker>
+    <g id="rig-support" fill="#00675e">
+      <circle r="10" fill="white" stroke="#00675e" stroke-width="2"/>
+      <circle r="4"/>
+    </g>
+    <g id="rig-center" fill="#ad441c">
+      <circle r="8" fill="white" stroke="#ad441c" stroke-width="2"/>
+      <circle r="4"/>
+    </g>
+    <g id="rig-rotor" stroke="#78948f" stroke-width="1.5">
+      <circle r="22" fill="white"/>
+      <circle r="7" fill="#cfdeda"/>
+    </g>
+    <g id="rig-motor" stroke="#49616b" stroke-width="1.5">
+      <path d="M-11 0H11V19H-11Z" fill="#cfdeda"/>
+      <path d="M0 0V-7M-29-7H29" stroke-width="3" stroke-linecap="round"/>
+    </g>
+  </defs>
+  <rect width="760" height="394" fill="white"/>
+  <g font-family="'Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="18" fill="#192e38">
+    <path d="M375 24V369" stroke="#cfdeda"/>
+    <g text-anchor="middle" font-size="20" font-weight="600">
+      <text x="188" y="36">四点称重俯视图</text>
+      <text x="567" y="36">扭摆测量侧视图</text>
+    </g>
+
+    <rect x="54" y="96" width="268" height="198" rx="5" fill="#f7faf9" stroke="#95aca8" stroke-width="1.5"/>
+    <path d="M73 115H303V275H73Z" fill="none" stroke="#95aca8" stroke-dasharray="5 4" stroke-width="1.5"/>
+    <use href="#rig-support" x="73" y="115"/>
+    <use href="#rig-support" x="303" y="115"/>
+    <use href="#rig-support" x="303" y="275"/>
+    <use href="#rig-support" x="73" y="275"/>
+    <g fill="#00675e" text-anchor="middle" font-size="20">
+      <text x="31" y="122">N₁</text>
+      <text x="345" y="122">N₂</text>
+      <text x="345" y="282">N₃</text>
+      <text x="31" y="282">N₄</text>
+    </g>
+    <path d="M112 142L264 248M112 248L264 142" stroke="#95aca8" stroke-width="12"/>
+    <use href="#rig-rotor" x="112" y="142"/>
+    <use href="#rig-rotor" x="264" y="142"/>
+    <use href="#rig-rotor" x="264" y="248"/>
+    <use href="#rig-rotor" x="112" y="248"/>
+    <rect x="150" y="153" width="76" height="84" rx="10" fill="#edf5f2" stroke="#49616b" stroke-width="1.5"/>
+    <g fill="none" stroke="#192e38" stroke-width="1.8" marker-end="url(#rig-axis)">
+      <path d="M188 195V127"/>
+      <path d="M188 195H104"/>
+    </g>
+    <g font-style="italic">
+      <text x="167" y="138">x</text>
+      <text x="85" y="201">y</text>
+    </g>
+    <path d="M188 195V303" stroke="#192e38" stroke-width="1.5"/>
+    <circle cx="188" cy="195" r="5" fill="white" stroke="#192e38" stroke-width="2"/>
+    <path d="M209 175V85" stroke="#ad441c" stroke-width="1.5"/>
+    <use href="#rig-center" x="209" y="175"/>
+    <g text-anchor="middle">
+      <text x="209" y="76" fill="#ad441c">质心投影 C</text>
+      <text x="188" y="325">安装基准 O</text>
+    </g>
+
+    <g fill="#cfdeda" stroke="#49616b" stroke-width="1.5">
+      <path d="M472 135H698V145H472Z"/>
+      <rect x="545" y="117" width="90" height="44" rx="7" fill="#edf5f2"/>
+      <path d="M558 161V181H622V161M566 161V173H614V161" fill="white"/>
+      <path d="M460 181H660V194H460Z"/>
+      <path d="M513 194H551V206H513Z"/>
+      <path d="M525 206H539V298H525Z"/>
+      <path d="M504 298H560V310H504Z"/>
+    </g>
+    <use href="#rig-motor" x="472" y="129"/>
+    <use href="#rig-motor" x="698" y="129"/>
+    <path d="M464 310H600M480 310L471 319M496 310L487 319M512 310L503 319M528 310L519 319M544 310L535 319M560 310L551 319M576 310L567 319M592 310L583 319" stroke="#49616b" stroke-width="1.5"/>
+    <path d="M532 60V310" stroke="#192e38" stroke-width="1.6" stroke-dasharray="9 4 2 4"/>
+    <path d="M493 81H532M439 213H466L484 194" stroke="#49616b" stroke-width="1.5" fill="none"/>
+    <text x="412" y="87">竖直摆轴</text>
+    <text x="398" y="219">夹具</text>
+    <path d="M600 139V77M600 139L637 94H651" fill="none" stroke="#ad441c" stroke-width="1.5"/>
+    <path d="M534 85H598" stroke="#ad441c" stroke-width="1.8" marker-start="url(#rig-distance)" marker-end="url(#rig-distance)"/>
+    <use href="#rig-center" x="600" y="139"/>
+    <g fill="#ad441c">
+      <text x="566" y="75" text-anchor="middle" font-style="italic" font-size="20">b</text>
+      <text x="658" y="100">质心 C</text>
+    </g>
+    <path d="M492 212A46 11 0 1 0 572 212" fill="none" stroke="#192e38" stroke-width="1.8" marker-end="url(#rig-axis)"/>
+    <g fill="none" stroke="#00675e" stroke-width="3" stroke-linecap="round">
+      <path d="M519 206V239Q513 239 513 243M551 249Q551 251 540 251M524 251Q513 251 513 253M551 259Q551 261 540 261M524 261Q513 261 513 263M551 269Q551 271 540 271M524 271Q513 271 513 273M551 279Q551 284 545 284V298"/>
+      <path d="M513 243C513 249 551 243 551 249M513 253C513 259 551 253 551 259M513 263C513 269 551 263 551 269M513 273C513 279 551 273 551 279"/>
+    </g>
+    <path d="M551 269H589" stroke="#00675e" stroke-width="1.5"/>
+    <text x="596" y="275" fill="#00675e">扭簧刚度 k<tspan dy="4" font-size="14">s</tspan></text>
+
+    <use href="#rig-support" x="87" y="358"/>
+    <g font-size="17" fill="#00675e">
+      <text x="106" y="364">竖直支反力 N<tspan dy="4" font-size="14">j</tspan><tspan dy="-4"> 指向纸面外</tspan></text>
+      <text x="427" y="364">空夹具周期 P₀</text>
+      <text x="614" y="364">带机周期 P</text>
+    </g>
+  </g>
+</svg>

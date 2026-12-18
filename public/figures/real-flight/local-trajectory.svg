@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 431" width="800" height="431" role="img" aria-labelledby="title desc">
+  <title id="title">从机头右侧一米到地图东侧一米</title>
+  <desc id="desc">俯视图。机头朝北，局部前方为北，左方为西。右移一米对应局部位移零、负一、零。世界系起点为二、三、一，终点为三、三、一。中点在正东半米处。</desc>
+  <rect width="800" height="431" fill="#fff"/>
+  <defs>
+    <marker id="axis" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 5 0 10Z" fill="#4d626c"/></marker>
+    <marker id="pos" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 5 0 10Z" fill="#00675e"/></marker>
+    <marker id="east" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 5 0 10Z" fill="#ad441c"/></marker>
+  </defs>
+  <g font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" fill="#192e38">
+    <text x="32" y="38" text-anchor="start" font-size="23" font-weight="650" fill="#192e38">同一段位移的两种表示</text>
+    <text x="765" y="38" text-anchor="end" font-size="16" font-weight="400" fill="#4d626c">俯视图  ·  高度 1 m</text>
+    <path d="M388 67L388 345" stroke="#cfdddc" stroke-width="1"/>
+    <text x="36" y="87" text-anchor="start" font-size="19" font-weight="650" fill="#00675e">局部系 C</text>
+    <text x="416" y="87" text-anchor="start" font-size="19" font-weight="650" fill="#00675e">世界系 W</text>
+    <path d="M171 237L171 115" stroke="#00675e" stroke-width="2" marker-end="url(#pos)"/>
+    <text x="171" y="103" text-anchor="middle" font-size="17" font-weight="650" fill="#00675e">前</text>
+    <path d="M171 237L46 237" stroke="#00675e" stroke-width="2" marker-end="url(#pos)"/>
+    <text x="58" y="222" text-anchor="middle" font-size="17" font-weight="650" fill="#00675e">左</text>
+    <path d="M171 237L317 237" stroke="#ad441c" stroke-width="3" marker-end="url(#east)"/>
+    <text x="246" y="219" text-anchor="middle" font-size="17" font-weight="650" fill="#ad441c">右移 1 m</text>
+    <circle cx="171" cy="237" r="6" fill="#192e38"/>
+    <circle cx="317" cy="237" r="5" fill="#ad441c"/>
+    <text x="171" y="268" text-anchor="middle" font-size="16" font-weight="400" fill="#192e38">起点</text>
+    <text x="317" y="268" text-anchor="middle" font-size="16" font-weight="400" fill="#ad441c">终点</text>
+    <text x="171" y="328" text-anchor="middle" font-size="17" font-weight="650" fill="#192e38">局部位移  (0, −1, 0) m</text>
+    <path d="M460 280L460 113" stroke="#4d626c" stroke-width="1.8" marker-end="url(#axis)"/>
+    <text x="473" y="126" text-anchor="start" font-size="16" font-weight="400" fill="#4d626c">北</text>
+    <path d="M460 280L760 280" stroke="#4d626c" stroke-width="1.8" marker-end="url(#axis)"/>
+    <text x="753" y="265" text-anchor="end" font-size="16" font-weight="400" fill="#4d626c">东</text>
+    <path d="M460 237L686 237" stroke="#cfdddc" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="448" y="242" text-anchor="end" font-size="16" font-weight="400" fill="#4d626c">3</text>
+    <path d="M540 237L540 280" stroke="#cfdddc" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="540" y="301" text-anchor="middle" font-size="16" font-weight="400" fill="#4d626c">2</text>
+    <path d="M613 237L613 280" stroke="#cfdddc" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="613" y="301" text-anchor="middle" font-size="16" font-weight="400" fill="#4d626c">2.5</text>
+    <path d="M686 237L686 280" stroke="#cfdddc" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="686" y="301" text-anchor="middle" font-size="16" font-weight="400" fill="#4d626c">3</text>
+    <path d="M540 237L540 140" stroke="#00675e" stroke-width="2" marker-end="url(#pos)"/>
+    <text x="540" y="130" text-anchor="middle" font-size="16" font-weight="400" fill="#00675e">机头朝北</text>
+    <path d="M540 237L686 237" stroke="#ad441c" stroke-width="3" marker-end="url(#east)"/>
+    <circle cx="540" cy="237" r="6" fill="#192e38"/>
+    <circle cx="613" cy="237" r="5" fill="#ad441c"/>
+    <circle cx="686" cy="237" r="5" fill="#ad441c"/>
+    <text x="613" y="220" text-anchor="middle" font-size="16" font-weight="400" fill="#ad441c">1 s</text>
+    <text x="686" y="220" text-anchor="middle" font-size="16" font-weight="400" fill="#ad441c">2 s</text>
+    <text x="604" y="328" text-anchor="middle" font-size="17" font-weight="650" fill="#192e38">(2, 3, 1) m   →   (3, 3, 1) m</text>
+    <path d="M32 358L768 358" stroke="#cfdddc" stroke-width="1"/>
+    <text x="400" y="400" text-anchor="middle" font-size="18" font-weight="400" fill="#192e38">机头朝北时，向右一米就是向东一米。</text>
+  </g>
+</svg>

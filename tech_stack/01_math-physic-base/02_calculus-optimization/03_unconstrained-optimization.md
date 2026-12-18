@@ -2,45 +2,45 @@
 
 ## 1. 概述
 
-无约束优化从目标梯度构造搜索方向，再决定步长。随机一阶方法适合小批量目标，牛顿与拟牛顿方法利用曲率改善确定性平滑目标的局部求解。
+从 1 m 开始拟合 1、2、3 m 三次测距读数。[方向导数检验](./01_gradient-jacobian-hessian.md#derivatives-range)给出梯度 $-3$，所以要增大估计值。步长可以由学习率指定，也可以从曲率算出。这两种做法对损失尺度的敏感度不同。
 
 ## 2. 基础与定义
 
 ### 2.1 目标与方向
 
-设 $f:\mathbb R^n\to\mathbb R$，$g_k=\nabla f(x_k)$。迭代写为 $x_{k+1}=x_k+\alpha_kd_k$；$g_k^\top d_k<0$ 表示局部下降方向。
+设 $f:\mathbb R^n\to\mathbb R$，$g_k=\nabla f(x_k)$。迭代写为 $x_{k+1}=x_k+\alpha_kd_k$，其中 $\alpha_k>0$ 是步长，$d_k$ 是方向。由一阶展开，$g_k^\top d_k<0$ 表示局部下降方向。
 
 ## 3. 核心原理
 
 ### 3.1 梯度与动量
 
-梯度下降取 $d_k=-g_k$。动量累积历史方向：
+梯度下降取 $d_k=-g_k$。小批量训练用样本平均梯度估计 $g_k$。为减弱相邻步的方向振荡，动量法从 $v_0=0$ 开始，用系数 $0\le\beta<1$ 累积历史更新量，$\eta>0$ 为学习率
 
 $$
 v_k=\beta v_{k-1}+\eta g_k,\qquad x_{k+1}=x_k-v_k.
 $$
 
-对 $L$ 光滑目标，$0<\eta<2/L$ 可使精确梯度步满足相应下降界；随机梯度还涉及估计噪声。
+若梯度的 Lipschitz 常数为 $L>0$，则对无动量的梯度下降，$0<\eta<2/L$ 可使精确梯度步在非驻点处严格下降，详见[梯度下降界](#unconstrained-descent)。随机梯度还涉及估计噪声。
 
 ### 3.2 自适应梯度
 
-Adam 维护一阶矩与二阶矩：
+各坐标的梯度尺度可能相差很大。Adam 用梯度平方的移动平均估计每个坐标的尺度。这里 $v_k$ 改记二阶原点矩，平方按元素计算。$m_k$ 平滑梯度本身。令 $m_0=v_0=0$、$0\le\beta_1,\beta_2<1$，从 $k=1$ 起更新
 
 $$
 m_k=\beta_1m_{k-1}+(1-\beta_1)g_k,\quad v_k=\beta_2v_{k-1}+(1-\beta_2)g_k^2.
 $$
 
-偏差修正为 $\hat m_k=m_k/(1-\beta_1^k)$、$\hat v_k=v_k/(1-\beta_2^k)$，逐元素更新
+从零开始时，前 $k$ 步指数权重之和为 $(1-\beta)\sum_{j=0}^{k-1}\beta^j=1-\beta^k$。此处 $\beta$ 分别取 $\beta_1$ 或 $\beta_2$。除以各自的权重和作偏差修正，得到 $\hat m_k=m_k/(1-\beta_1^k)$、$\hat v_k=v_k/(1-\beta_2^k)$，逐元素更新
 
 $$
 x_{k+1}=x_k-\eta\frac{\hat m_k}{\sqrt{\hat v_k}+\epsilon}.
 $$
 
-AdamW 额外施加独立衰减 $-\eta\lambda x_k$，使衰减项与自适应梯度缩放分开。
+$\epsilon>0$ 用于稳定分母。AdamW 以系数 $\lambda$ 额外施加独立衰减 $-\eta\lambda x_k$，使衰减项与自适应梯度缩放分开。
 
 ### 3.3 牛顿与拟牛顿
 
-牛顿方向解 $H_kd_k=-g_k$；海塞正定时为下降方向。BFGS 用 $s_k=x_{k+1}-x_k$ 与 $y_k=g_{k+1}-g_k$ 更新曲率近似。L-BFGS 保存有限历史，通过双循环计算近似逆海塞与梯度的乘积。
+在 $x_k$ 处用海塞矩阵 $H_k$ 构造二阶模型 $f(x_k)+g_k^\top d+\tfrac12d^\top H_kd$，对 $d$ 求导并令其为零，得到牛顿方向方程 $H_kd_k=-g_k$。海塞正定且 $g_k\ne0$ 时，$g_k^\top d_k=-d_k^\top H_kd_k<0$。BFGS 用 $s_k=x_{k+1}-x_k$ 与 $y_k=g_{k+1}-g_k$ 更新曲率近似。L-BFGS 保存有限历史，通过双循环计算近似逆海塞与梯度的乘积。
 
 <details class="kt-derivation" id="unconstrained-descent">
 <summary>梯度下降界</summary>
@@ -52,6 +52,15 @@ $L$ 光滑性给出 $f(x+d)\le f(x)+g^\top d+\tfrac L2\|d\|^2$。代入 $d=-\eta
 ## 4. 实现与应用
 
 ### 4.1 更新实现
+
+一次更新先在当前点计算梯度，更新动量或曲率历史，再确定步长和新点。测距算例用三项损失之和，梯度步取 $\eta=1/3$ 时和完整牛顿步一样，都从 1 到达 2。
+
+<details class="kt-derivation" id="optimizer-range-step">
+<summary>求和与平均损失的更新</summary>
+
+求和损失在 1 处给出 $g=-3,H=3$。梯度步为 $-g/3=1$，牛顿步为 $-g/H=1$。若改用平均损失，$g=-1,H=1$，相同学习率的梯度步缩为 $1/3$，牛顿步仍为 1。这里一步到达最优点依赖于目标恰为正定二次函数。
+
+</details>
 
 <details class="kt-derivation" id="optimization-update-kernels">
 <summary>一阶更新核</summary>
@@ -112,7 +121,7 @@ void update_AdamW(std::vector<double>& theta, const std::vector<double>& grad,
 <details class="kt-derivation" id="optimization-lbfgs">
 <summary>L-BFGS 双循环</summary>
 
-历史按时间顺序存储，保留正曲率样本。返回近似逆海塞与梯度的乘积，搜索方向取其负值；步长由线搜索确定。
+历史按时间顺序存储，保留正曲率样本。返回近似逆海塞与梯度的乘积，搜索方向取其负值。步长由线搜索确定。
 
 ```cpp
 #include <vector>
@@ -164,7 +173,7 @@ std::vector<double> two_loop_recursion(
 
 ## 5. 分析与总结
 
-条件数影响不同方向的收敛速度。曲率近似改善尺度，但需要可靠的梯度差；随机梯度、裁剪和正则化都会改变实际更新。
+条件数影响不同方向的收敛速度。曲率近似改善尺度，但需要可靠的梯度差。随机梯度、裁剪和正则化都会改变实际更新。
 
 ## 6. 关联与参考
 

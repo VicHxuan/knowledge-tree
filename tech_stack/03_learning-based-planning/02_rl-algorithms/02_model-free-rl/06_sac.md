@@ -2,7 +2,7 @@
 
 ## 1. 概述
 
-SAC 在累计奖励目标中加入策略熵，用随机 Actor 与双 Critic 学习连续控制策略。Actor 同时优化动作价值与熵，Critic 拟合包含未来熵的软价值目标；经验回放支持离策略学习。
+[TD3](05_td3.md#td3-smoothed-target) 在构造目标时给动作加噪声，Actor 本身仍输出一个确定动作。若两个动作评分相近，希望策略保留尝试两者的机会，可以把动作分布的熵计入目标。SAC 让随机 Actor 学习这种权衡，并让两个 Critic 估计包含未来熵的回报。
 
 ## 2. 基础与定义
 
@@ -12,7 +12,7 @@ SAC 在累计奖励目标中加入策略熵，用随机 Actor 与双 Critic 学�
 
 ### 2.2 最大熵目标
 
-策略在状态 $s$ 下的熵为 $\mathcal H(\pi(\cdot\mid s))=-\mathbb E_{a\sim\pi}[\log\pi(a\mid s)]$。最大熵目标为
+连续动作下 $\pi(a\mid s)$ 表示概率密度。策略在状态 $s$ 下的微分熵为 $\mathcal H(\pi(\cdot\mid s))=-\mathbb E_{a\sim\pi}[\log\pi(a\mid s)]$。用 $\tau$ 表示策略与环境共同生成的轨迹，$\gamma$ 为折扣因子，$r_{t+1}$ 为执行 $a_t$ 后获得的奖励。将熵写成负对数密度的期望，可与奖励合并为同一条轨迹上的最大熵目标
 
 $$
 J_{\mathrm{soft}}(\pi)=\mathbb E_{\tau\sim\pi}\!\left[
@@ -25,7 +25,7 @@ $$
 
 ### 3.1 损失与梯度
 
-令 $Q_{\min}(s,a)=\min_iQ_{\phi_i}(s,a)$。双 Critic 和 Actor 分别最小化
+训练 Critic 时用经验池里的动作，改进策略时则在同一批状态重新采样。令 $\epsilon$ 为独立采样噪声，$Q_{\min}(s,a)=\min_iQ_{\phi_i}(s,a)$。按[带自动温度调节的 SAC](https://arxiv.org/abs/1812.05905) 的算法 1，双 Critic 和 Actor 分别最小化
 
 $$
 L_{Q_i}(\phi_i)=\mathbb E_{\mathcal B}[(Q_{\phi_i}(s,a)-y)^2],
@@ -42,7 +42,7 @@ $$
 \nabla_{\phi_i}L_{Q_i}=2\mathbb E_{\mathcal B}[(Q_{\phi_i}-y)\nabla_{\phi_i}Q_{\phi_i}].
 $$
 
-Actor 更新固定 Critic 参数和温度，通过动作及其对数概率求导：
+Actor 更新固定 Critic 参数和温度，通过动作及其对数概率求导
 
 $$
 \nabla_\theta L_\pi
@@ -51,12 +51,12 @@ $$
 -(\nabla_\theta f_\theta)^\top\nabla_a Q_{\min}(s,a)\big|_{a=f_\theta(\epsilon;s)}\right].
 $$
 
-总导数包含策略密度的显式参数依赖与采样动作的参数依赖。$Q_{\min}$ 的动作梯度来自当前取值较小的 Critic；相等处使用次梯度。
+总导数包含策略密度的显式参数依赖与采样动作的参数依赖。$Q_{\min}$ 的动作梯度来自当前取值较小的 Critic。相等处使用次梯度。
 
 <details class="kt-derivation" id="sac-policy-improvement">
 <summary>软策略改进与 Actor 损失</summary>
 
-对固定的 $Q$，软策略改进将策略投影到玻尔兹曼分布：
+对固定的 $Q$，软策略改进将策略投影到玻尔兹曼分布
 
 $$
 \pi_{\mathrm{new}}
@@ -64,7 +64,7 @@ $$
 \pi'(\cdot\mid s)\,\middle\|\,\frac{\exp(Q(s,\cdot)/\alpha)}{Z(s)}\right).
 $$
 
-展开并乘以 $\alpha$：
+展开并乘以 $\alpha$
 
 $$
 \alpha D_{\mathrm{KL}}
@@ -77,21 +77,22 @@ $Z(s)$ 与候选策略参数无关，因此最小化 KL 等价于最小化熵正
 
 ### 3.2 软价值目标
 
-软状态价值与动作价值满足
+先固定本步动作，令软动作价值 $Q^\pi$ 包含本步奖励与从下一步开始的熵和奖励。再按当前策略平均动作，并计入本步熵，就得到软状态价值 $V^\pi$。这样可以把策略目标拆成两条递推关系
 
 $$
-V^\pi(s)=\mathbb E_{a\sim\pi}[Q^\pi(s,a)-\alpha\log\pi(a\mid s)],
-\qquad
-Q^\pi(s,a)=\mathbb E[r+\gamma(1-d)V^\pi(s')].
+\begin{aligned}
+Q^\pi(s,a)&=\mathbb E[r+\gamma(1-d)V^\pi(s')\mid s,a],\\
+V^\pi(s)&=\mathbb E_{a\sim\pi}[Q^\pi(s,a)-\alpha\log\pi(a\mid s)].
+\end{aligned}
 $$
 
-在下一状态用当前 Actor 采样 $a'\sim\pi_\theta(\cdot\mid s')$，以目标双 Q 近似下一状态价值：
+在下一状态用当前 Actor 采样 $a'\sim\pi_\theta(\cdot\mid s')$，以目标双 Q 近似下一状态价值
 
 $$
 y=r+\gamma(1-d)\left[\min_iQ_{\bar\phi_i}(s',a')-\alpha\log\pi_\theta(a'\mid s')\right].
 $$
 
-$y$ 中的全部量停止梯度；在线 Critic 拟合当前动作价值。两个目标网络通过滑动平均更新：
+$y$ 中的全部量停止梯度。在线 Critic 拟合当前动作价值。两个目标网络通过滑动平均更新，$\tau\in(0,1]$ 表示本次吸收的在线参数比例。
 
 $$
 \bar\phi_i\leftarrow\tau\phi_i+(1-\tau)\bar\phi_i.
@@ -114,7 +115,7 @@ $$
 
 ### 3.3 重参数化采样
 
-将随机性写为独立标准高斯噪声：
+要让随机动作的评分能传回 Actor，可把随机性放到与网络参数无关的标准高斯噪声中。固定一次噪声采样，网络给出的均值 $\mu_\theta$ 与逐维标准差 $\sigma_\theta$ 就能通过可微变换生成有界动作。
 
 $$
 \epsilon\sim\mathcal N(0,I),\quad
@@ -122,7 +123,7 @@ u=\mu_\theta(s)+\sigma_\theta(s)\odot\epsilon,\quad
  a=f_\theta(\epsilon;s)=c\odot\tanh(u)+b,
 $$
 
-其中 $c=(a_{\max}-a_{\min})/2>0$，$b=(a_{\max}+a_{\min})/2$。动作密度包含变量变换的雅可比：
+其中 $c=(a_{\max}-a_{\min})/2>0$，$b=(a_{\max}+a_{\min})/2$。动作密度包含变量变换的雅可比
 
 $$
 \log\pi_\theta(a\mid s)=\sum_j\!\left[
@@ -137,7 +138,7 @@ $$
 
 对每个动作维度，$da_j/du_j=c_j(1-\tanh^2u_j)$。由变量变换公式，$\log\pi(a)=\log p(u)-\log|\det(\partial a/\partial u)|$，得到正文的修正项。
 
-在 $|u|$ 很大时，直接计算 $1-\tanh^2u$ 容易出现数值消减。可使用等价形式：
+在 $|u|$ 很大时，直接计算 $1-\tanh^2u$ 容易出现数值消减。可使用等价形式
 
 $$
 \log(1-\tanh^2u)=2\left[\log2-u-\operatorname{softplus}(-2u)\right].
@@ -161,14 +162,14 @@ $$
 =\alpha\left(\mathcal H(\pi)-\mathcal H_{\mathrm{target}}\right).
 $$
 
-更新时固定策略样本及其对数概率。熵低于目标时，梯度下降提高 $\beta$ 和 $\alpha$，增加 Actor 中的熵权重；熵高于目标时则降低该权重。
+这里 $\mathcal H(\pi)$ 对经验池状态和当前策略动作取平均。更新时固定策略样本及其对数概率。熵低于目标时，梯度下降提高 $\beta$ 和 $\alpha$，增加 Actor 中的熵权重。熵高于目标时则降低该权重。
 
 <details class="kt-derivation" id="sac-temperature-gradient">
 <summary>温度参数化与梯度尺度</summary>
 
 直接优化 $\alpha$ 的损失为 $L(\alpha)=\alpha(\mathcal H-\mathcal H_{\mathrm{target}})$。以 $\alpha=e^\beta$ 参数化后，链式法则给出额外因子 $\alpha$。
 
-部分实现采用 $\widetilde L(\beta)=-\beta\,\mathbb E[\log\pi+\mathcal H_{\mathrm{target}}]$，其梯度为 $\mathcal H-\mathcal H_{\mathrm{target}}$。两种形式有相同的平衡条件与更新方向，梯度尺度相差 $\alpha$；给定学习率时，温度调整轨迹随之改变。
+部分实现采用 $\widetilde L(\beta)=-\beta\,\mathbb E[\log\pi+\mathcal H_{\mathrm{target}}]$，其梯度为 $\mathcal H-\mathcal H_{\mathrm{target}}$。两种形式有相同的平衡条件与更新方向，梯度尺度相差 $\alpha$。给定学习率时，温度调整轨迹随之改变。
 
 连续动作的微分熵可为负。常用 $\mathcal H_{\mathrm{target}}=-\dim(\mathcal A)$ 是经验设定，需与动作尺度约定一起理解。
 
@@ -186,12 +187,25 @@ $$
 
 ### 4.2 实现示例
 
+用[TD3 算例](05_td3.md#td3-smoothed-target)的奖励 2、折扣 $0.9$ 和后继评分 $3.8,3$ 检查软价值计算。这里改由随机 Actor 在下一状态采到 $0.4$，假设两个目标网络恰好给出上述评分。若该动作的对数密度为 $-1$、温度为 $0.2$，则非终止目标为 $4.88$，比只取较小评分多 $0.18$。
+
+<details class="kt-derivation" id="sac-soft-example">
+<summary>软价值目标与温度更新</summary>
+
+下一状态的软价值样本为 $3-0.2(-1)=3.2$，因此 $y=2+0.9\times3.2=4.88$。Critic 在记录动作上拟合此值。
+
+假定更新 Actor 时在动作前的状态重新采样，得到对数密度 $-0.5$ 和两个在线评分 $4.6,4.4$，则单条策略损失为 $0.2(-0.5)-4.4=-4.5$。
+
+策略更新后再采样。若平均负对数密度为 $0.5$，目标熵设为 $0.6$，则对 $\beta$ 的梯度为 $0.2(0.5-0.6)=-0.02$，梯度下降提高温度。此处取正目标熵便于观察方向，代码示例另用按动作维度设定的经验值。
+
+</details>
+
 <details class="kt-derivation" id="sac-pytorch-update">
 <summary>SAC 的 PyTorch 实现</summary>
 
-经验池 `sample` 返回同设备浮点张量：状态 `[B, obs_dim]`、动作 `[B, action_dim]`、奖励和终止标志 `[B]`。`dones` 只存真正终止标志；动作上下界为有限的一维 NumPy 数组。
+经验池 `sample` 返回同设备浮点张量：状态 `[B, obs_dim]`、动作 `[B, action_dim]`、奖励和终止标志 `[B]`。`dones` 只存真正终止标志。动作上下界为有限的一维 NumPy 数组。
 
-主循环使用 Gymnasium 单环境接口并显式重置。例中温度损失采用 $e^\beta$ 形式，动作概率使用环境动作单位；Actor 更新时固定两个 Critic 的参数，保留其动作梯度。
+主循环使用 Gymnasium 单环境接口并显式重置。例中温度损失采用 $e^\beta$ 形式，动作概率使用环境动作单位。Actor 更新时固定两个 Critic 的参数，保留其动作梯度。
 
 ```python
 import numpy as np
@@ -411,7 +425,7 @@ SAC 的双 Critic 共同估计同一软回报。奖励分解式 Multi-Critic 则
 
 ### 5.2 核心结论
 
-SAC 的损失来自最大熵目标：软价值备份将未来熵计入 Critic，软策略改进将当前熵计入 Actor，温度调节控制两者的权衡。重参数化把这些目标连接到随机策略的参数梯度。
+软价值备份将未来熵计入 Critic，软策略改进将当前熵计入 Actor，温度调节控制两者的权衡。重参数化把这些目标连接到随机策略的参数梯度。
 
 ## 6. 关联与参考
 

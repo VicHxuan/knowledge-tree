@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 416" width="760" height="416" role="img" aria-labelledby="k123-title k123-desc">
+  <title id="k123-title">K123 单桨推力曲线与独立验证点</title>
+  <desc id="k123-desc">合成示例。单桨推力 T = 0.15625 V²(0.5u + 0.5u²)/4，单位为牛顿。12 V 和 16 V 下各用油门 0.5、0.8、1.0 的三个实心点拟合。14 V 下油门 0.6 的空心点表示独立验证工况，预测推力为 3.675 N。</desc>
+  <rect width="760" height="416" fill="white"/>
+  <g font-family="'Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="18" fill="#192e38">
+    <text x="28" y="38" font-size="20" font-weight="600">单桨推力 T（N）</text>
+    <circle cx="307" cy="31" r="5.5" fill="#192e38"/>
+    <text x="323" y="38">拟合点</text>
+    <circle cx="417" cy="31" r="6" fill="white" stroke="#ad441c" stroke-width="3"/>
+    <text x="433" y="38">独立验证工况</text>
+    <text x="732" y="38" text-anchor="end" fill="#49616b" font-size="17">合成示例</text>
+
+    <path d="M72 80H672 M72 132H672 M72 184H672 M72 236H672 M72 288H672" stroke="#cfdeda"/>
+    <g fill="none" stroke="#49616b" stroke-width="1.5">
+      <path d="M72 68V340H686"/>
+      <path d="M72 340v6 M132 340v6 M192 340v6 M252 340v6 M312 340v6 M372 340v6 M432 340v6 M492 340v6 M552 340v6 M612 340v6 M672 340v6"/>
+    </g>
+    <g fill="#49616b" font-size="17" text-anchor="end">
+      <text x="58" y="346">0</text><text x="58" y="294">2</text>
+      <text x="58" y="242">4</text><text x="58" y="190">6</text>
+      <text x="58" y="138">8</text><text x="58" y="86">10</text>
+    </g>
+    <g fill="#49616b" font-size="17" text-anchor="middle">
+      <text x="72" y="368">0</text><text x="132" y="368">0.1</text>
+      <text x="192" y="368">0.2</text><text x="252" y="368">0.3</text>
+      <text x="312" y="368">0.4</text><text x="372" y="368">0.5</text>
+      <text x="432" y="368" fill="#ad441c" font-weight="600">0.6</text>
+      <text x="492" y="368">0.7</text><text x="552" y="368">0.8</text>
+      <text x="612" y="368">0.9</text><text x="672" y="368">1.0</text>
+    </g>
+    <text x="372" y="399" text-anchor="middle">归一化油门 u</text>
+
+    <!-- x = 72 + 600u, y = 340 − 26T. Each quadratic Bézier uses u as its parameter. -->
+    <path d="M432 244.45V340" stroke="#ad441c" stroke-dasharray="4 4" stroke-width="1.75"/>
+    <g fill="none" stroke-width="3.25">
+      <path d="M72 340Q372 275 672 80" stroke="#00675e"/>
+      <path d="M72 340Q372 290.234375 672 140.9375" stroke="#ad441c" stroke-dasharray="10 5"/>
+      <path d="M72 340Q372 303.4375 672 193.75" stroke="#49616b"/>
+    </g>
+    <g stroke="white" stroke-width="1.75">
+      <g fill="#00675e">
+        <circle cx="372" cy="242.5" r="6.5"/><circle cx="552" cy="152.8" r="6.5"/>
+        <circle cx="672" cy="80" r="6.5"/>
+      </g>
+      <g fill="#49616b">
+        <circle cx="372" cy="285.15625" r="6.5"/><circle cx="552" cy="234.7" r="6.5"/>
+        <circle cx="672" cy="193.75" r="6.5"/>
+      </g>
+    </g>
+    <circle cx="432" cy="244.45" r="7" stroke="#ad441c" stroke-width="3.25" fill="white"/>
+    <g font-weight="600">
+      <text x="688" y="86" fill="#00675e">16 V</text>
+      <text x="688" y="147" fill="#ad441c">14 V</text>
+      <text x="688" y="200" fill="#49616b">12 V</text>
+      <text x="448" y="320" fill="#ad441c">预测推力 3.675 N</text>
+    </g>
+  </g>
+</svg>

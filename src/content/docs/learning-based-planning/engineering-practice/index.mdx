@@ -1,6 +1,6 @@
 ---
 title: "无人机训练工程"
-description: "任务设计、PPO 实现与训练诊断"
+description: "任务设计、PPO 实现、训练诊断与世界模型验证"
 sidebar:
   order: 3
 ---
@@ -13,7 +13,7 @@ import TopicIndex from '../../../../components/TopicIndex.astro';
 
 ## 阅读主线
 
-任务设计明确观测、动作、奖励和回合边界 → PPO 走读核对数据流与更新 → 指标诊断分析导航结果和优化过程。
+任务设计明确观测、动作、奖励和回合边界 → PPO 走读核对数据流与更新 → 指标诊断分析导航结果和优化过程。引入世界模型时，先在独立轨迹上检查预测误差，再评估策略更新的效果。
 
 ## 主题目录
 
@@ -21,4 +21,4 @@ import TopicIndex from '../../../../components/TopicIndex.astro';
 
 ## 下一步
 
-[学习式规划](/knowledge-tree/learning-based-planning/learning-based-trajectory-planning/) · [导航评估](/knowledge-tree/simulation-evaluation/evaluation-methodology/)
+[Reward-Shaper](/knowledge-tree/projects/reward-shaper/) · [学习式规划](/knowledge-tree/learning-based-planning/learning-based-trajectory-planning/) · [导航评估](/knowledge-tree/simulation-evaluation/evaluation-methodology/)

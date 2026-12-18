@@ -2,51 +2,63 @@
 
 ## 1. 概述
 
-注意力根据查询与键的匹配程度聚合值向量。Transformer 将多头注意力、逐位置前馈网络和残差归一化组合为序列模型，任务损失通过注意力权重与特征投影共同更新参数。
+机器人看到两个障碍物，只需提取与当前指令最相关的距离信息。用指令发出查询，用每个物体的特征计算匹配分数，再对距离加权，就能得到随任务变化的表示。Transformer 在多个头和多层之间重复这种信息交换。
 
 ## 2. 基础与定义
 
 ### 2.1 查询、键与值
 
-设 $Q\in\mathbb R^{n_q\times d_k}$、$K\in\mathbb R^{n_k\times d_k}$、$V\in\mathbb R^{n_k\times d_v}$，缩放点积注意力为
+每个查询对应一个输出。来源序列的每个位置同时提供匹配用的键和参与聚合的值。令查询数为 $n_q$、键值对数为 $n_k$，匹配维数与值维数分别为 $d_k,d_v$。设 $Q\in\mathbb R^{n_q\times d_k}$、$K\in\mathbb R^{n_k\times d_k}$、$V\in\mathbb R^{n_k\times d_v}$，缩放点积注意力为
 
 $$
 S=\frac{QK^\top}{\sqrt{d_k}}+M,\qquad
 A=\operatorname{softmax}_{\rm row}(S),\qquad O=AV.
 $$
 
-掩码 $M$ 对可见位置取 0、屏蔽位置取 $-\infty$，每个有效查询至少保留一个键。
+$S$ 的每行记录一个查询的全部匹配分数，按行归一化得到权重 $A$，输出 $O$ 的每行都是值向量的加权和。掩码 $M$ 对可见位置取 0、屏蔽位置取 $-\infty$，每个有效查询至少保留一个键。
+
+若查询和键的各分量相互独立、均值为零、方差为一，点积的 $d_k$ 个乘积项各有单位方差。总方差为 $d_k$，除以 $\sqrt{d_k}$ 后恢复到 1，减少大维数时 Softmax 过度集中的风险。
 
 ### 2.2 训练目标
 
-自回归生成使用 $L=-\sum_t\log p_\theta(y_t\mid y_{<t},x)$。目标序列右移后作为解码输入，因果掩码限制每个位置可访问的前缀。其他任务可在编码表示上连接分类、回归或策略损失。
+当输出任务是根据来源序列 $x$ 预测目标序列 $y$ 时，参数 $\theta$ 给出每个目标位置的条件概率。对序列概率的连乘取负对数，自回归生成使用 $L=-\sum_t\log p_\theta(y_t\mid y_{<t},x)$。目标序列右移后作为解码输入，因果掩码限制每个位置可访问的前缀。其他任务可在编码表示上连接分类、回归或策略损失。
 
 ## 3. 核心原理
 
 ### 3.1 多头注意力
 
-每个头独立投影 $Q_h=X_qW_h^Q$、$K_h=X_kW_h^K$、$V_h=X_vW_h^V$，输出拼接后映射：
+让不同特征子空间独立评分。对第 $h$ 个头，从输入特征矩阵 $X_q,X_k,X_v$ 用各自的可训练权重投影出 $Q_h=X_qW_h^Q$、$K_h=X_kW_h^K$、$V_h=X_vW_h^V$，得到单头输出 $O_h$。将 $n_h$ 个头的输出按列拼接，再用 $W^O$ 映射回模型宽度
 
 $$
-\operatorname{MHA}(X_q,X_k,X_v)=\operatorname{Concat}(O_1,\ldots,O_H)W^O.
+\operatorname{MHA}(X_q,X_k,X_v)=\operatorname{Concat}(O_1,\ldots,O_{n_h})W^O.
 $$
 
-自注意力从同一序列生成三组向量；交叉注意力从目标序列生成查询，从来源序列生成键和值。
+自注意力从同一序列生成三组向量。交叉注意力从目标序列生成查询，从来源序列生成键和值。
+
+例如将同一时刻的 $n$ 个对象编码成矩阵 $X$，任务指令编码成单个向量 $c$。先用自注意力建模对象之间的关系，再用交叉注意力提取与任务相关的信息。
+
+$$
+H=\operatorname{MHA}(X,X,X),\qquad
+y=\operatorname{MHA}(c,H,H).
+$$
+
+第一层每个对象都发出查询，得到 $n$ 个更新后的对象特征。第二层只有指令发出查询，键和值来自对象特征，输出一个任务向量。若对象构成无序集合，按相同顺序重排对象和有效掩码，并省略依赖槽位编号的位置编码。此时 $H$ 同步重排，$y$ 保持不变。
 
 ### 3.2 Transformer 层
 
-原始后归一化结构为
+为了让每个位置既能读取其他位置，又能独立组合通道，原论文第 3 节将自注意力和逐位置前馈网络 FFN 串联。每个子层都加回自身输入，再按位置做层归一化 LN。省略 dropout 后得到
 
 $$
 Y=\operatorname{LN}(X+\operatorname{MHA}(X,X,X)),
 \quad Z=\operatorname{LN}(Y+\operatorname{FFN}(Y)).
 $$
 
-前馈网络逐位置计算 $\operatorname{FFN}(y)=W_2\sigma(W_1y+b_1)+b_2$。解码器在因果自注意力与前馈层之间加入交叉注意力；位置编码提供顺序信息。
+取单个位置的特征为列向量 $y$，前馈网络逐位置计算 $\operatorname{FFN}(y)=W_2\sigma(W_1y+b_1)+b_2$。解码器在因果自注意力与前馈层之间加入交叉注意力。位置编码提供顺序信息。
 
 ### 3.3 注意力梯度
 
-若输出梯度为 $G_O$，有 $G_V=A^\top G_O$、$G_A=G_OV^\top$。Softmax 的行内耦合进一步形成分数梯度，再回传到查询与键。
+记 $G_X=\partial L/\partial X$ 为任务损失对任意中间量 $X$ 的梯度。由 $dO=(dA)V+A\,dV$，若输出梯度为 $G_O$，有 $G_V=A^\top G_O$、$G_A=G_OV^\top$。Softmax 的行内耦合进一步形成分数梯度，再回传到查询与键。
+
 <details class="kt-derivation" id="attention-gradient">
 <summary>注意力梯度推导</summary>
 
@@ -67,7 +79,8 @@ $$
 
 ### 3.4 序列与计算量
 
-标准稠密自注意力的分数矩阵包含 $n^2$ 个元素，计算量约为 $O(n^2d)$。局部窗口、稀疏连接与缓存改变计算和可访问信息，应与任务时序条件一致。
+对长度 $n$、总宽度 $d$ 的序列，标准稠密自注意力每个头的分数矩阵包含 $n^2$ 个元素，各头点积和加权聚合总计算量约为 $O(n^2d)$。局部窗口与稀疏连接减少可访问的位置。自回归推理缓存历史键和值可以节省重复投影，保留全部历史时可见位置不变。
+
 <details class="kt-derivation" id="transformer-shapes">
 <summary>编码解码张量维数</summary>
 
@@ -83,13 +96,24 @@ $$
 | 拼接多头输出 | $B\times n_t\times512$ |
 | 词表投影 | $B\times n_t\times \lvert\mathcal V\rvert$ |
 
-原始模型前馈层将 512 维扩展到 2048 维再映射回 512 维。训练并行处理右移后的目标序列；生成时逐步追加新 token。
+原始模型前馈层将 512 维扩展到 2048 维再映射回 512 维。训练并行处理右移后的目标序列。生成时逐步追加新 token。
 
 </details>
 
 ## 4. 实现与应用
 
-输入先完成嵌入和位置编码，再进入注意力层，最后连接任务输出头。以下 PyTorch 代码保留编码解码层堆叠，输入为已有位置编码的浮点特征；布尔掩码中 True 表示可见，可广播到批次、头、查询和键四个维度。
+输入先完成嵌入和位置编码，再进入注意力层，最后连接任务输出头。以下 PyTorch 代码保留编码解码层堆叠，输入为已有位置编码的浮点特征。这里自定义的布尔掩码用 True 表示可见，可广播到批次、头、查询和键四个维度。
+
+用一个查询读两个对象。若权重为 $3/4,1/4$，距离为 2 m 和 6 m，输出是 3 m。交换两个对象的键和值，结果应保持 3 m。若第二个对象无效，输出应变为 2 m。
+
+<details class="kt-derivation" id="attention-objects">
+<summary>双对象的权重与梯度</summary>
+
+取 $d_k=1$、$Q=[1]$、$K=(\log3,0)^\top$、$V=(2,6)^\top$，初始掩码全零。两分数取指数得到 3 和 1，故 $O=(3\times2+6)/4=3$。
+
+若 $L=(O-2)^2/2$，则 $G_O=1$，$G_A=(2,6)$。分数梯度为 $((3/4)(2-3),(1/4)(6-3))=(-3/4,3/4)$。提高第一项分数会使输出接近目标。屏蔽第二项后，第一项权重恒为 1，分数梯度归零。
+
+</details>
 
 <details class="kt-derivation" id="transformer-pytorch">
 <summary>PyTorch 编码解码实现</summary>
@@ -250,3 +274,6 @@ public:
 - [Vaswani 等：Attention Is All You Need](https://arxiv.org/abs/1706.03762)
 - [PyTorch：MultiheadAttention](https://docs.pytorch.org/docs/stable/generated/torch.nn.MultiheadAttention.html)
 - [编码器与解码器](04_encoder-decoder.md)
+- [Lee 等：Set Transformer](https://proceedings.mlr.press/v97/lee19d.html)
+- [时序与多模态融合](07_temporal-multimodal-fusion.md)
+- [混合专家模型](08_mixture-of-experts.md)

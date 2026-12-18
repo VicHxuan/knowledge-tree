@@ -1,0 +1,26 @@
+---
+import '../styles/fonts.css';
+import '../styles/tokens.css';
+import './review.css';
+import ReviewList from './ReviewList';
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>审阅清单 · 知识树</title>
+    <link rel="icon" href={import.meta.env.BASE_URL.replace(/\/$/, '') + '/favicon.svg'} />
+    <script is:inline>
+      const systemTheme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      const theme = localStorage.getItem('starlight-theme');
+      document.documentElement.dataset.theme = theme === 'dark' || theme === 'light' ? theme : systemTheme;
+    </script>
+  </head>
+  <body>
+    <ReviewList client:load />
+    <noscript>请启用 JavaScript，或直接在本地 REVIEW.md 中勾选。</noscript>
+  </body>
+</html>

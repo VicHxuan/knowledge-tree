@@ -1,31 +1,59 @@
 ---
 title: "YOPO：一次性规划网络"
-description: "用网络替代迭代优化的端到端轨迹规划——论文走读与技术跟踪"
+description: "从深度观测生成轨迹候选，比较视场、锚点坐标系与候选覆盖"
 sidebar:
   order: 2
 ---
 
 ## 项目定位
 
-YOPO（You Only Plan Once）是学习式轨迹规划方向的代表性工作：**用一次前向传播直接输出可执行轨迹**，替代经典管线中「搜索 → 优化」的迭代过程。项目页跟踪该论文族的阅读与实践，相关原理见[YOPO 轨迹规划](/knowledge-tree/learning-based-planning/learning-based-trajectory-planning/yopo/)。
+YOPO 将规划问题分成候选生成与评分。一次网络前向给出多个方向上的终端状态和评分，再由边界状态恢复轨迹。多视角扩展首先要分清两件事，传感器能看见哪些区域，生成器又能提出哪些运动。
 
 ## 系统与知识关系
 
-从当前整理的资料看，YOPO 的关键设计可以概括为：
+| 接口 | 输入与输出 | 对应知识 |
+|---|---|---|
+| 观测 | 点云、位姿 → 四视角深度图 | [激光雷达与深度图表示](/knowledge-tree/classical-planning-control/perception-slam/lidar-and-depth-projection/) |
+| 生成 | 深度特征、当前状态、目标方向 → 终端状态与评分 | [YOPO 轨迹规划](/knowledge-tree/learning-based-planning/learning-based-trajectory-planning/yopo/) |
+| 选择 | 候选及有效掩码 → 选中轨迹 | [RL 轨迹选择器](/knowledge-tree/projects/rl-trajectory-selector/) |
+| 交接 | 已有参考与新轨迹 → 连续参考 | [重规划与轨迹连续性](/knowledge-tree/classical-planning-control/trajectory-optimization/replanning-and-trajectory-continuity/) |
 
-1. **感知骨干 + 轨迹候选生成**：网络从传感器数据直接生成轨迹候选，而非生成中间表示（如 ESDF）再优化；
-2. **监督信号的设计空间**：与 behavior cloning 只模仿专家不同，YOPO 的 loss 可以引入**不属于网络输入的环境信息**（guidance learning）——这让监督训练获得类似 reward 的环境反馈，而不必等待完整 RL 闭环；
-3. **数据来源**：训练数据从轻量级仿真器快速提取，绕开 RL 在线交互的数据效率瓶颈。
+[原论文](https://tju-air-lab.github.io/projects/YOPO/YOPO.pdf)以视场内的运动基元组织预测。训练时，环境地图为候选提供代价和梯度。推理时，网络通过观测估计这些候选的相对质量。
 
-这套「用环境信息求 loss」的思路，与 RL 的 reward 设计一脉相承，具体的对比分析在[学习式无人机规划](/knowledge-tree/learning-based-planning/learning-based-trajectory-planning/learning-based-planning-overview/) 中有展开。
+在一个多视角版本中，四张深度图提供环境信息，候选仍以虚拟前视图为参考。5 个偏航方向与 3 层俯仰角组成 15 个前向锚点。网络给出中间点、终端状态和两段时长，交给 [MINCO](/knowledge-tree/projects/minco-planning-pipeline/) 恢复曲线。前视图相对机身有俯仰偏移时，锚点也随之旋转。
+
+多机预测掩码供生成器使用，选择器保留物理深度历史。把两路输入分别存档，可以判断候选变化来自遮挡预测还是选择策略。
 
 ## 实践入口
 
-- 论文原文与衍生工作（YOPO-swarm 等多机变体）原理整理在[学习式轨迹规划](/knowledge-tree/learning-based-planning/learning-based-trajectory-planning/)板块；
-- 训练基础设施相关：[多服务器多 GPU 训练](/knowledge-tree/engineering-tools/ppo-in-multi-gpu/multi-gpu-training-deployment-guide/)、[PPO 全流程走读](/knowledge-tree/learning-based-planning/engineering-practice/ppo-walkthrough/)。
+### 视场与锚点的对照实验
+
+以固定场景和起始状态为一组，分别改变观测覆盖、候选方向和锚点参考系。每次保留候选数、规划时域、代价权重与评估规则，记录每个方向的有效候选数和最优可行代价。
+
+| 对照 | 固定条件 | 重点观察 |
+|---|---|---|
+| 前向观测与四向观测 | 前向锚点 | 侧后方障碍是否改变前向候选的风险估计 |
+| 前向锚点与全向锚点 | 四向观测 | 后向候选的终点分布和曲线折返率 |
+| 随视图旋转与机体系固定 | 相同场景、等量候选 | 转动视角后，同一物理方向的特征和终点是否稳定 |
+
+<details class="kt-derivation" id="yopo-rotated-view">
+<summary>同一目标在不同视角的方向</summary>
+
+固定机体朝向，以前方为零度、向左为正。设某个目标位于机体左前方 $30^\circ$。正前相机看到的水平偏角为 $30^\circ$。将视轴向左转到 $90^\circ$，若目标仍在视场内，相对视轴的偏角变为 $30^\circ-90^\circ=-60^\circ$。
+
+把第二次的偏角加上相机朝向，两次都得到机体系 $30^\circ$。回放时先做这次换算，再比较同一方向上的候选终点。若目标离开了视场，应将该次记录归入覆盖变化。
+
+</details>
+
+后向候选从起点离开后，若又穿回起点邻域，记录首次返回时间、切向速度与目标代价变化。统计时排除刚出发的轨迹段，并将正常转弯和因惩罚失衡造成的折返分开查看。
+
+### 多机场景回放
+
+对齐点云与里程计时间，保留原始投影、补全图和动态障碍表示。用同一快照比较候选及评分，再按[导航系统验证流程](/knowledge-tree/real-flight/navigation-system-integration/)检查参考交接。观测、候选与执行参考共用同一帧编号，便于定位差异首次出现的位置。
 
 ## 进展与证据
 
-YOPO 的轨迹参数化、代价梯度与模型接入已在技术文章中整理；NavRL 和候选选择提供相关方法入口。
+已梳理从点云投影、网络预测到候选评分的接口。两条工程经验仍待独立验证。
 
-本页整理知识与复现入口；具体实验结论需附配置、评估协议及结果记录后补充。
+- 后向锚点可能受目标代价牵引而折返。固定锚点，扫描目标项权重，对照折返率与方向覆盖。
+- 机体系固定锚点可能改善跨视角的一致性。固定观察场景，比较相机转动前后的方向匹配误差和有效候选率。

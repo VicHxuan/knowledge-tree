@@ -1,5 +1,6 @@
 // @ts-check
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import starlight from '@astrojs/starlight';
@@ -13,7 +14,11 @@ import rehypeArticleTools from './scripts/rehype-article-tools.mjs';
 import rehypeHeadingAliases from './scripts/rehype-heading-aliases.mjs';
 import rehypePaperLinks from './scripts/rehype-paper-links.mjs';
 import preserveRedirectFragments from './scripts/preserve-redirect-fragments.mjs';
+import reviewDev from './scripts/review-dev.mjs';
 
+// Use the stylesheet from the KaTeX instance that generated the math HTML.
+// Other packages (e.g. Mermaid) may resolve a different KaTeX version.
+const mathCss = createRequire(import.meta.resolve('rehype-katex')).resolve('katex/dist/katex.min.css');
 const repository = 'https://github.com/VicHxuan/knowledge-tree';
 const homepage = 'https://vichxuan.github.io/';
 
@@ -41,6 +46,7 @@ export default defineConfig({
 	redirects,
 
 	integrations: [
+		reviewDev(),
 		react(),
 		preserveRedirectFragments(rawRedirects, SITE_BASE),
 		starlight({
@@ -55,7 +61,7 @@ export default defineConfig({
 			},
 
 			customCss: [
-				'katex/dist/katex.min.css',
+				mathCss,
 				'./src/styles/fonts.css',
 				'./src/styles/tokens.css',
 				'./src/styles/custom.css',

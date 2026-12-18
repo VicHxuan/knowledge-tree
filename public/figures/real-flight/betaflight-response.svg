@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="768" viewBox="0 0 760 768" role="img" aria-labelledby="bf-response-title bf-response-desc">
+<title id="bf-response-title">Betaflight 右滚转指令的四拍响应</title>
+<desc id="bf-response-desc">一次推杆后的合成回放，每拍一毫秒。原始目标为每秒 57.26 度，角速度设定值从 9.63 升至 42.84，反馈从零升至 3.3。滚转控制总量由 25.73 升至 99.97。电机 3、4 指令由 956 升至 1097，电机 1、2 指令由 859 降至 718。三个子图共用时间轴。</desc>
+<rect width="760" height="768" fill="white"/>
+<g font-family="Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="17" fill="#192e38">
+<text x="739" y="28" text-anchor="end" fill="#49616b" font-size="16" font-weight="400">合成数据 · 接收周期 4 ms · 控制周期 1 ms</text>
+<text x="22" y="28" text-anchor="start" fill="#192e38" font-size="19" font-weight="600">滚转角速度   °/s</text>
+<path d="M74 56V206" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M225 56V206" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M376 56V206" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M527 56V206" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M68 206H534" fill="none" stroke="#8da19f" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="56" y="212" text-anchor="end" fill="#49616b" font-size="16" font-weight="400">0</text>
+<path d="M68 156H534" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="162" text-anchor="end" fill="#49616b" font-size="16" font-weight="400">20</text>
+<path d="M68 106H534" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="112" text-anchor="end" fill="#49616b" font-size="16" font-weight="400">40</text>
+<path d="M68 56H534" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="62" text-anchor="end" fill="#49616b" font-size="16" font-weight="400">60</text>
+<path d="M74 62.85L225 62.85L376 62.85L527 62.85" fill="none" stroke="#49616b" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M534 62.85l16 0h13" fill="none" stroke="#49616b" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="570" y="68.85" text-anchor="start" fill="#49616b" font-size="17" font-weight="500">原始目标  57.26</text>
+<path d="M74 181.92L225 149.55L376 120.55L527 98.91" fill="none" stroke="#00675e" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="74" cy="181.92" r="4.6" fill="#00675e" stroke="white" stroke-width="1.3"/>
+<circle cx="225" cy="149.55" r="4.6" fill="#00675e" stroke="white" stroke-width="1.3"/>
+<circle cx="376" cy="120.55" r="4.6" fill="#00675e" stroke="white" stroke-width="1.3"/>
+<circle cx="527" cy="98.91" r="4.6" fill="#00675e" stroke="white" stroke-width="1.3"/>
+<path d="M534 98.91l16 0h13" fill="none" stroke="#00675e" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="570" y="104.91" text-anchor="start" fill="#00675e" font-size="17" font-weight="500">设定值  42.84</text>
+<path d="M74 206L225 205.25L376 202.75L527 197.75" fill="none" stroke="#ad441c" stroke-width="3" stroke-linejoin="round"/>
+<path d="M74 201.00l5 5 -5 5 -5 -5Z" fill="#ad441c" stroke="white" stroke-width="1.3"/>
+<path d="M225 200.25l5 5 -5 5 -5 -5Z" fill="#ad441c" stroke="white" stroke-width="1.3"/>
+<path d="M376 197.75l5 5 -5 5 -5 -5Z" fill="#ad441c" stroke="white" stroke-width="1.3"/>
+<path d="M527 192.75l5 5 -5 5 -5 -5Z" fill="#ad441c" stroke="white" stroke-width="1.3"/>
+<path d="M534 197.75l16 0h13" fill="none" stroke="#ad441c" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="570" y="203.75" text-anchor="start" fill="#ad441c" font-size="17" font-weight="500">反馈  3.30</text>
+<text x="85" y="165" text-anchor="start" fill="#00675e" font-size="16" font-weight="400">9.63</text>
+<text x="22" y="252" text-anchor="start" fill="#192e38" font-size="19" font-weight="600">滚转控制量</text>
+<path d="M74 273V513" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M225 273V513" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M376 273V513" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M527 273V513" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M68 513H534" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="519" text-anchor="end" fill="#49616b" font-size="16" font-weight="400">−20</text>
+<path d="M68 473H534" fill="none" stroke="#8da19f" stroke-width="1.5" stroke-linejoin="round"/>
+<text x="56" y="479" text-anchor="end" fill="#49616b" font-size="16" font-weight="400">0</text>
+<path d="M68 433H534" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="439" text-anchor="end" fill="#49616b" font-size="16" font-weight="400">20</text>
+<path d="M68 393H534" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="399" text-anchor="end" fill="#49616b" font-size="16" font-weight="400">40</text>
+<path d="M68 353H534" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="359" text-anchor="end" fill="#49616b" font-size="16" font-weight="400">60</text>
+<path d="M68 313H534" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="319" text-anchor="end" fill="#49616b" font-size="16" font-weight="400">80</text>
+<path d="M68 273H534" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="279" text-anchor="end" fill="#49616b" font-size="16" font-weight="400">100</text>
+<path d="M74 421.53L225 355.31L376 302.51L527 273.06" fill="none" stroke="#192e38" stroke-width="3.6" stroke-linejoin="round"/>
+<circle cx="74" cy="421.53" r="4.6" fill="#192e38" stroke="white" stroke-width="1.3"/>
+<circle cx="225" cy="355.31" r="4.6" fill="#192e38" stroke="white" stroke-width="1.3"/>
+<circle cx="376" cy="302.51" r="4.6" fill="#192e38" stroke="white" stroke-width="1.3"/>
+<circle cx="527" cy="273.06" r="4.6" fill="#192e38" stroke="white" stroke-width="1.3"/>
+<path d="M534 273.06l16 0h13" fill="none" stroke="#192e38" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="570" y="279.06" text-anchor="start" fill="#192e38" font-size="17" font-weight="500">总和 S   99.97</text>
+<path d="M74 446.5L225 410.89L376 378.98L527 355.16" fill="none" stroke="#64468a" stroke-width="2.8" stroke-linejoin="round" stroke-dasharray="7 4"/>
+<rect x="70.25" y="442.75" width="7.5" height="7.5" fill="#64468a" stroke="white" stroke-width="1.3"/>
+<rect x="221.25" y="407.14" width="7.5" height="7.5" fill="#64468a" stroke="white" stroke-width="1.3"/>
+<rect x="372.25" y="375.23" width="7.5" height="7.5" fill="#64468a" stroke="white" stroke-width="1.3"/>
+<rect x="523.25" y="351.41" width="7.5" height="7.5" fill="#64468a" stroke="white" stroke-width="1.3"/>
+<path d="M534 355.16l16 -9h13" fill="none" stroke="#64468a" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="570" y="352.16" text-anchor="start" fill="#64468a" font-size="17" font-weight="500">前馈 F   58.92</text>
+<path d="M74 448.32L225 415.91L376 388.75L527 371.69" fill="none" stroke="#00675e" stroke-width="2.8" stroke-linejoin="round"/>
+<circle cx="74" cy="448.32" r="4.6" fill="#00675e" stroke="white" stroke-width="1.3"/>
+<circle cx="225" cy="415.91" r="4.6" fill="#00675e" stroke="white" stroke-width="1.3"/>
+<circle cx="376" cy="388.75" r="4.6" fill="#00675e" stroke="white" stroke-width="1.3"/>
+<circle cx="527" cy="371.69" r="4.6" fill="#00675e" stroke="white" stroke-width="1.3"/>
+<path d="M534 371.69l16 8h13" fill="none" stroke="#00675e" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="570" y="385.69" text-anchor="start" fill="#00675e" font-size="17" font-weight="500">比例 P   50.65</text>
+<path d="M74 472.72L225 472.06L376 471.1L527 469.94" fill="none" stroke="#79540f" stroke-width="2.7" stroke-linejoin="round" stroke-dasharray="7 4"/>
+<rect x="70.25" y="468.97" width="7.5" height="7.5" fill="#79540f" stroke="white" stroke-width="1.3"/>
+<rect x="221.25" y="468.31" width="7.5" height="7.5" fill="#79540f" stroke="white" stroke-width="1.3"/>
+<rect x="372.25" y="467.35" width="7.5" height="7.5" fill="#79540f" stroke="white" stroke-width="1.3"/>
+<rect x="523.25" y="466.19" width="7.5" height="7.5" fill="#79540f" stroke="white" stroke-width="1.3"/>
+<path d="M534 469.94l16 -4h13" fill="none" stroke="#79540f" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="570" y="471.94" text-anchor="start" fill="#79540f" font-size="17" font-weight="500">积分 I   1.53</text>
+<path d="M74 473L225 475.45L376 482.67L527 495.27" fill="none" stroke="#ad441c" stroke-width="2.7" stroke-linejoin="round"/>
+<path d="M74 468.00l5 5 -5 5 -5 -5Z" fill="#ad441c" stroke="white" stroke-width="1.3"/>
+<path d="M225 470.45l5 5 -5 5 -5 -5Z" fill="#ad441c" stroke="white" stroke-width="1.3"/>
+<path d="M376 477.67l5 5 -5 5 -5 -5Z" fill="#ad441c" stroke="white" stroke-width="1.3"/>
+<path d="M527 490.27l5 5 -5 5 -5 -5Z" fill="#ad441c" stroke="white" stroke-width="1.3"/>
+<path d="M534 495.27l16 4h13" fill="none" stroke="#ad441c" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="570" y="505.27" text-anchor="start" fill="#ad441c" font-size="17" font-weight="500">微分 D  −11.13</text>
+<text x="80" y="381" text-anchor="start" fill="#192e38" font-size="16" font-weight="400">25.73</text>
+<text x="22" y="553" text-anchor="start" fill="#192e38" font-size="19" font-weight="600">电机指令   DShot 数值</text>
+<path d="M74 574V714" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M225 574V714" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M376 574V714" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M527 574V714" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M68 714H534" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="720" text-anchor="end" fill="#49616b" font-size="16" font-weight="400">700</text>
+<path d="M68 679H534" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="685" text-anchor="end" fill="#49616b" font-size="16" font-weight="400">800</text>
+<path d="M68 644H534" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="650" text-anchor="end" fill="#49616b" font-size="16" font-weight="400">900</text>
+<path d="M68 609H534" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="615" text-anchor="end" fill="#49616b" font-size="16" font-weight="400">1000</text>
+<path d="M68 574H534" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="56" y="580" text-anchor="end" fill="#49616b" font-size="16" font-weight="400">1100</text>
+<path d="M74 641.35L225 641.35L376 641.35L527 641.35" fill="none" stroke="#49616b" stroke-width="2.2" stroke-linejoin="round" stroke-dasharray="7 5"/>
+<path d="M534 641.35l16 0h13" fill="none" stroke="#49616b" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="570" y="647.35" text-anchor="start" fill="#49616b" font-size="17" font-weight="500">差动前  907.57</text>
+<path d="M74 624.4L225 602.35L376 584.85L527 575.05" fill="none" stroke="#00675e" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="74" cy="624.4" r="4.6" fill="#00675e" stroke="white" stroke-width="1.3"/>
+<circle cx="225" cy="602.35" r="4.6" fill="#00675e" stroke="white" stroke-width="1.3"/>
+<circle cx="376" cy="584.85" r="4.6" fill="#00675e" stroke="white" stroke-width="1.3"/>
+<circle cx="527" cy="575.05" r="4.6" fill="#00675e" stroke="white" stroke-width="1.3"/>
+<path d="M534 575.05l16 0h13" fill="none" stroke="#00675e" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="570" y="581.05" text-anchor="start" fill="#00675e" font-size="17" font-weight="500">左侧 3、4   1097</text>
+<path d="M74 658.35L225 680.4L376 697.9L527 707.7" fill="none" stroke="#ad441c" stroke-width="3" stroke-linejoin="round"/>
+<path d="M74 653.35l5 5 -5 5 -5 -5Z" fill="#ad441c" stroke="white" stroke-width="1.3"/>
+<path d="M225 675.40l5 5 -5 5 -5 -5Z" fill="#ad441c" stroke="white" stroke-width="1.3"/>
+<path d="M376 692.90l5 5 -5 5 -5 -5Z" fill="#ad441c" stroke="white" stroke-width="1.3"/>
+<path d="M527 702.70l5 5 -5 5 -5 -5Z" fill="#ad441c" stroke="white" stroke-width="1.3"/>
+<path d="M534 707.7l16 0h13" fill="none" stroke="#ad441c" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="570" y="713.7" text-anchor="start" fill="#ad441c" font-size="17" font-weight="500">右侧 1、2   718</text>
+<text x="85" y="604" text-anchor="start" fill="#00675e" font-size="16" font-weight="400">956</text>
+<text x="89" y="683" text-anchor="start" fill="#ad441c" font-size="16" font-weight="400">859</text>
+<text x="74" y="744" text-anchor="middle" fill="#192e38" font-size="17" font-weight="400">0</text>
+<text x="225" y="744" text-anchor="middle" fill="#192e38" font-size="17" font-weight="400">1</text>
+<text x="376" y="744" text-anchor="middle" fill="#192e38" font-size="17" font-weight="400">2</text>
+<text x="527" y="744" text-anchor="middle" fill="#192e38" font-size="17" font-weight="400">3</text>
+<text x="570" y="744" text-anchor="start" fill="#49616b" font-size="17" font-weight="400">相对首拍时间  /  ms</text>
+</g>
+</svg>

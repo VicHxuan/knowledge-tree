@@ -448,17 +448,17 @@
     },
     {
       "paper": "arxiv-1703-06907",
-      "article": "simulation-evaluation/sim-to-real/sim-to-real-gap",
-      "note": "参考文献"
+      "article": "learning-based-planning/engineering-practice/rl-engineering-pitfalls",
+      "note": "视觉域随机化"
     },
     {
       "paper": "arxiv-1710-06537",
-      "article": "simulation-evaluation/sim-to-real/sim-to-real-gap",
-      "note": "参考文献"
+      "article": "learning-based-planning/engineering-practice/rl-engineering-pitfalls",
+      "note": "动力学随机化"
     },
     {
       "paper": "rma",
-      "article": "simulation-evaluation/sim-to-real/sim-to-real-gap",
+      "article": "learning-based-planning/engineering-practice/rl-engineering-pitfalls",
       "note": "在线适应"
     },
     {
@@ -474,7 +474,7 @@
     {
       "paper": "arxiv-1805-12114",
       "article": "learning-based-planning/rl-algorithms/model-based-rl/pets",
-      "note": "概率系综与轨迹采样"
+      "note": "用多个概率动力学模型采样轨迹，估计动作序列的回报"
     },
     {
       "paper": "arxiv-1906-08253",
@@ -495,6 +495,41 @@
       "paper": "supermimic",
       "article": "learning-based-planning/rl-algorithms/model-based-rl/supermimic",
       "note": "原始方法与官方实现"
+    },
+    {
+      "paper": "supermimic",
+      "article": "learning-based-planning/imitation-and-skill-learning/skill-representation",
+      "note": "从运动跟踪到共享解码器的联合训练"
+    },
+    {
+      "paper": "supermimic",
+      "article": "learning-based-planning/imitation-and-skill-learning/imitation-learning",
+      "note": "利用参考运动构造跟踪信号"
+    },
+    {
+      "paper": "supermimic",
+      "article": "learning-based-planning/engineering-practice/world-model-training",
+      "note": "多步转移预测与策略训练的分工"
+    },
+    {
+      "paper": "supermimic",
+      "article": "learning-based-planning/rl-algorithms/model-based-rl/diffdreamer",
+      "note": "比较学习动力学与显式仿真的梯度路径"
+    },
+    {
+      "paper": "svg",
+      "article": "learning-based-planning/rl-algorithms/model-based-rl/diffdreamer",
+      "note": "可微转移下的动作价值梯度"
+    },
+    {
+      "paper": "arxiv-2301-04104",
+      "article": "learning-based-planning/rl-algorithms/model-based-rl/diffdreamer",
+      "note": "潜在动态模型与想象轨迹"
+    },
+    {
+      "paper": "ppo",
+      "article": "learning-based-planning/neural-network-architectures/mixture-of-experts",
+      "note": "策略损失对专家输出和路由权重的梯度"
     }
   ]
 }

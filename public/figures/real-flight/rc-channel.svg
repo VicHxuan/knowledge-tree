@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 392" width="800" height="392" role="img" aria-labelledby="title desc">
+  <title id="title">从滚转通道到有效杆量</title>
+  <desc id="desc">滚转通道从中点 1500 向右移动到 1631。右侧行程 500，死区占 4，实际使用有效行程 496 中的 127。杆量约为 0.25605。</desc>
+  <rect width="800" height="392" fill="#fff"/>
+  <defs>
+    <marker id="axis" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 5 0 10Z" fill="#4d626c"/></marker>
+    <marker id="pos" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 5 0 10Z" fill="#00675e"/></marker>
+    <marker id="east" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 12 5 0 10Z" fill="#ad441c"/></marker>
+  </defs>
+  <g font-family="system-ui, Noto Sans CJK SC, Microsoft YaHei, sans-serif" fill="#192e38">
+    <text x="34" y="40" text-anchor="start" font-size="23" font-weight="650" fill="#192e38">滚转通道的校准与死区</text>
+    <text x="758" y="40" text-anchor="end" font-size="17" font-weight="400" fill="#00675e">向右为正</text>
+    <path d="M68 102L732 102" stroke="#4d626c" stroke-width="2"/>
+    <path d="M400 102L487 102" stroke="#00675e" stroke-width="6"/>
+    <path d="M68 92L68 112" stroke="#4d626c" stroke-width="2"/>
+    <text x="68" y="138" text-anchor="middle" font-size="16" font-weight="400" fill="#4d626c">左端 1000</text>
+    <path d="M400 92L400 112" stroke="#4d626c" stroke-width="2"/>
+    <text x="400" y="138" text-anchor="middle" font-size="16" font-weight="400" fill="#4d626c">中点 1500</text>
+    <path d="M732 92L732 112" stroke="#4d626c" stroke-width="2"/>
+    <text x="732" y="138" text-anchor="middle" font-size="16" font-weight="400" fill="#4d626c">右端 2000</text>
+    <circle cx="487" cy="102" r="6" fill="#00675e"/>
+    <text x="487" y="83" text-anchor="middle" font-size="19" font-weight="650" fill="#00675e">1631</text>
+    <path d="M400 155L68 183" stroke="#cfdddc" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <path d="M732 155L732 183" stroke="#cfdddc" stroke-width="1.5" stroke-dasharray="6 4"/>
+    <text x="68" y="205" text-anchor="start" font-size="17" font-weight="650" fill="#192e38">右侧行程放大</text>
+    <text x="732" y="205" text-anchor="end" font-size="15" font-weight="400" fill="#4d626c">死区宽度示意放大</text>
+    <path d="M68 254L732 254" stroke="#d3e4e0" stroke-width="13"/>
+    <path d="M68 254L146 254" stroke="#ad441c" stroke-width="13"/>
+    <path d="M146 254L296 254" stroke="#00675e" stroke-width="13"/>
+    <text x="107" y="239" text-anchor="middle" font-size="16" font-weight="650" fill="#ad441c">死区 4</text>
+    <text x="221" y="239" text-anchor="middle" font-size="16" font-weight="650" fill="#00675e">有效偏移 127</text>
+    <path d="M68 244L68 266" stroke="#192e38" stroke-width="1.5"/>
+    <text x="68" y="286" text-anchor="middle" font-size="16" font-weight="400" fill="#192e38">1500</text>
+    <path d="M146 244L146 266" stroke="#192e38" stroke-width="1.5"/>
+    <text x="146" y="286" text-anchor="middle" font-size="16" font-weight="400" fill="#192e38">1504</text>
+    <path d="M296 244L296 266" stroke="#192e38" stroke-width="1.5"/>
+    <text x="296" y="286" text-anchor="middle" font-size="16" font-weight="400" fill="#192e38">1631</text>
+    <path d="M732 244L732 266" stroke="#192e38" stroke-width="1.5"/>
+    <text x="732" y="286" text-anchor="middle" font-size="16" font-weight="400" fill="#192e38">2000</text>
+    <path d="M146 299L146 308" stroke="#4d626c" stroke-width="1.5"/>
+    <path d="M146 308L732 308" stroke="#4d626c" stroke-width="1.5"/>
+    <path d="M732 299L732 308" stroke="#4d626c" stroke-width="1.5"/>
+    <text x="439" y="331" text-anchor="middle" font-size="16" font-weight="400" fill="#4d626c">有效行程 496</text>
+    <text x="400" y="372" text-anchor="middle" font-size="21" font-weight="650" fill="#00675e">杆量  x = 127 / 496 ≈ 0.25605</text>
+  </g>
+</svg>

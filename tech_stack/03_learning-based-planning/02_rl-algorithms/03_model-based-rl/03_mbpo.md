@@ -2,119 +2,109 @@
 
 ## 1. 概述
 
-MBPO 从实际经验中的状态开始短时域模型展开，把生成的转移交给离策略强化学习算法。原始方法使用概率系综动力学和 SAC，通过控制展开长度平衡额外数据的收益与模型误差。
+[Dyna-Q](02_dyna.md#dyna-backup-example) 能重放已试过的动作。连续控制中，策略更新后可能在原状态给出一个从未试过的动作。MBPO 用学到的动力学模型预测它的后果，为 SAC 补充训练数据。从环境访问过的状态出发，当前策略选动作，模型预测执行结果。短轨迹中的每一步都可以用来学习动作价值，改进策略。部署时由策略直接选动作。
 
 ## 2. 基础与定义
 
 ### 2.1 模型与网络
 
-系统包含概率动力学模型 $p_\phi(s',r\mid s,a)$、随机 Actor $\pi_\theta$、两个动作价值网络 $Q_{\psi_1},Q_{\psi_2}$ 及其目标网络。实际数据保存于 $\mathcal D_{\mathrm{env}}$，模型生成数据保存于 $\mathcal D_{\mathrm{model}}$。
+**环境经验库**保存智能体在环境中执行动作后观测到的转移。**模型经验库**保存当前策略选动作、由动力学模型预测结果得到的转移。两种记录都写作 $(s,a,r,s',d)$，其中 $r$ 是奖励，$d$ 是任务终止标志。
 
-动力学模型由实际转移监督学习；Actor 与 Critic 从两种数据构成的训练分布中采样更新。
+| 模块 | 输入与输出 | 训练依据 |
+|---|---|---|
+| 概率动力学模型 $p_\phi$ | 状态和动作 → 状态增量与奖励的分布 | 环境记录中的状态增量和奖励 |
+| 两个 Critic $Q_{\psi_i}$ | 状态和动作 → 软动作价值 | 由环境转移和模型转移构造的一步价值目标 |
+| Actor $\pi_\theta$ | 状态 → 动作分布 | Critic 对当前动作的评分与策略熵 |
 
 ### 2.2 展开起点
 
-每条模型轨迹的起点取自实际经验：
-
-$$
-\hat s_0\sim\mathcal D_{\mathrm{env}},\qquad
-\hat a_t\sim\pi_\theta(\cdot\mid\hat s_t),\qquad
-(\hat s_{t+1},\hat r_t)\sim p_\phi(\cdot\mid\hat s_t,\hat a_t).
-$$
-
-后续状态由模型预测，展开最多 $k$ 步。遇到真正终止时结束该条轨迹，并在价值目标中关闭自举。
+训练模型时，记录中的动作 $a$ 与当时观测到的 $r,s'$ 配对。生成短轨迹时，从记录取出状态 $s$，由当前 Actor 重新采样动作，模型预测该动作的后果。
 
 ## 3. 核心原理
 
 ### 3.1 策略与价值损失
 
-设熵温度为 $\alpha$，转移样本为 $(s,a,r,s',d)$，$a'\sim\pi_\theta(\cdot\mid s')$。SAC 的目标值为：
+每条合成记录都要能代入 [SAC 的软价值目标](../02_model-free-rl/06_sac.md#sac-value-variants)。训练 Critic 时，按设定比例从环境经验库抽取真实转移，从模型经验库抽取预测转移，合成一个训练批次。对其中每条转移 $(s,a,r,s',d)$，$a$ 是记录中的动作。计算价值目标 $y$ 时，当前 Actor 根据这条转移的下一状态 $s'$ 重新采样动作 $a'\sim\pi_\theta(\cdot\mid s')$。
+
+记 $\gamma$ 为折扣因子，$\alpha$ 为熵温度，$Q_{\bar\psi_i}$ 为缓慢更新的目标 Critic。用一次 $a^\prime$ 采样估计下一步的软价值，将奖励缩放系数取为 1。两个 Critic 分别拟合一步目标 $y$，更新时将它视为常量
 
 $$
-y=r+\gamma(1-d)\left[\min_jQ_{\bar\psi_j}(s',a')-\alpha\log\pi_\theta(a'\mid s')\right].
+\begin{aligned}
+y &= r+\gamma(1-d)\left[\min_i Q_{\bar\psi_i}(s',a')-\alpha\log\pi_\theta(a'\mid s')\right],\\
+L_{Q_i} &= \tfrac12\mathbb E\!\left[(Q_{\psi_i}(s,a)-y)^2\right].
+\end{aligned}
 $$
 
-$$
-L_{Q_i}=\frac12\mathbb E[(Q_{\psi_i}(s,a)-\operatorname{sg}(y))^2],
-$$
+更新 Actor 时，在批次中的状态 $s$ 重新生成动作 $a_\theta\sim\pi_\theta(\cdot\mid s)$。以下损失鼓励高价值动作，同时保留策略熵
 
 $$
-L_\pi=\mathbb E_{s,\epsilon}\left[\alpha\log\pi_\theta(a_\theta\mid s)
--\min_iQ_{\psi_i}(s,a_\theta)\right],\qquad a_\theta=g_\theta(s,\epsilon).
+L_\pi=\mathbb E\!\left[\alpha\log\pi_\theta(a_\theta\mid s)-\min_i Q_{\psi_i}(s,a_\theta)\right].
 $$
-
-模型转移作为固定训练样本。Actor 的动作梯度来自 $Q$ 和熵项，动力学模型通过训练数据影响 Critic 的估计。
 
 <details class="kt-derivation" id="mbpo-gradient-path">
-<summary>模型数据与 Actor 梯度</summary>
+<summary>动作价值对策略的梯度</summary>
 
-固定采样状态和 Critic 参数时：
+连续动作可写为 $a_\theta=g_\theta(s,\epsilon)$，其中 $\epsilon$ 是采样噪声。固定状态与 Critic 参数，记 $i^*$ 为取到较小价值的分支。在该分支可微处，损失中动作价值项的梯度为
 
 $$
-\nabla_\theta L_\pi=
-\mathbb E\left[\alpha\frac{d\log\pi_\theta(a_\theta\mid s)}{d\theta}
--\left.\nabla_aQ_{\psi_{i^*}}(s,a)\right|_{a=a_\theta}\frac{d a_\theta}{d\theta}\right].
+\nabla_\theta[-Q_{\psi_{i^*}}(s,a_\theta)]
+=-\left(\frac{\partial a_\theta}{\partial\theta}\right)^{\!\top}
+  \nabla_a Q_{\psi_{i^*}}(s,a_\theta).
 $$
 
-$i^*$ 为当前较小的价值预测分支。该式使用固定缓冲区状态，更新过程中没有重新构造 $s'=f_\phi(s,a_\theta)$ 的动力学路径。模型误差仍通过数据和 TD 目标影响学到的 $Q$。
-
-这与直接优化 $r(s,a)+\gamma V(f_\phi(s,a))$ 的可微路径梯度具有不同的计算图。
+Critic 提供对动作的导数，Actor 提供动作对参数的导数。模型预测的奖励和下一状态通过价值目标 $y$ 影响 Critic。
 
 </details>
 
-### 3.2 概率系综学习
+### 3.2 多个动力学模型的训练
 
-各模型成员根据实际经验拟合转移与奖励的条件分布：
+MBPO 从环境经验库中有放回地抽样，为每个动力学模型构造一份训练集。输入相同的状态和动作 $(s,a)$ 时，各模型都预测状态增量 $\Delta s=s'-s$ 和奖励 $r$ 的均值与方差。比较这些模型的预测，可以观察它们对同一动作后果的分歧。第 $b$ 个模型用对角高斯分布描述这些输出，在自己的训练集 $\mathcal D_b$ 上最小化负对数似然
 
 $$
-L_M(\phi_b)=-\mathbb E_{\mathcal D_b}
-[\log p_{\phi_b}(s',r\mid s,a)].
+L_M(\phi_b)=-\mathbb E_{\mathcal D_b}\!\left[\log p_{\phi_b}(\Delta s,r\mid s,a)\right].
 $$
 
-$\mathcal D_b$ 是成员使用的训练数据。实际实现可预测状态增量，并依据留出误差选择参与采样的成员。生成转移时从成员预测分布采样，保留模型不确定性。
+原实现按验证集上的预测误差保留表现较好的模型。生成每一步转移时，从中随机选一个模型，从它的预测分布中抽取 $\widehat{\Delta s},\hat r$，得到 $\hat s'=s+\widehat{\Delta s}$。任务的终止规则给出 $d$。
 
 ### 3.3 短展开
 
-从实际状态分支生成短轨迹，使预测集中在经验分布附近。随着策略访问区域和模型精度变化，可按训练进度调整 $k$。原始方法使用预设时域调度，具体长度需要通过任务验证。
+[原论文算法 2](https://proceedings.neurips.cc/paper_files/paper/2019/hash/5faf461eff3099671ad63c6f3f094f7f-Abstract.html) 从环境记录分出短轨迹，一次展开最多走 $k$ 步。第一步以环境状态为输入，后续每一步都在预测状态上选动作，误差由此逐步累积。达到 $k$ 步时停止生成数据。若任务仍在继续，保留 $d=0$，Critic 从下一状态估计后续回报。
+
+即使 $k=1$，一次合成转移仍能训练长期价值。假设模型给出零奖励和非终止的后继状态，后继软价值样本为 2，折扣为 $0.9$，则训练目标为 $1.8$。
+
+<details class="kt-derivation" id="mbpo-one-step-target">
+<summary>合成转移的价值目标</summary>
+
+取一维状态 $s=3$。记录中的旧动作为 $0.1$，当前 Actor 改采 $a=0.4$。假设模型给出 $\widehat{\Delta s}=0.2$ 和 $\hat r=0$，则写入模型经验库的记录是 $(3,0.4,0,3.2,0)$。
+
+训练时另在 $3.2$ 上采动作 $a'$。若两个目标网络给出 $1.8,2.1$，$\alpha=0.2$，且 $\log\pi_\theta(a'\mid3.2)=-1$，软价值样本为 $1.8-0.2(-1)=2$。于是 $y=0+0.9\times2=1.8$。若同一步确实触发任务终止，改用 $d=1$，目标降为零。
+
+</details>
 
 <details class="kt-derivation" id="mbpo-horizon-schedule">
 <summary>展开长度调度</summary>
 
-给定训练进度 $e$、调度区间 $e_0,e_1$ 与长度上下限 $k_{\min},k_{\max}$，一种线性调度为：
+原实现可在训练轮次 $e_0$ 至 $e_1$ 之间，将展开长度从 $k_{\min}$ 线性增加到 $k_{\max}$。令 $u=\operatorname{clip}((e-e_0)/(e_1-e_0),0,1)$，则
 
 $$
-u=\operatorname{clip}\left(\frac{e-e_0}{e_1-e_0},0,1\right),\qquad
 k(e)=\left\lfloor k_{\min}+u(k_{\max}-k_{\min})\right\rfloor.
 $$
-
-这里 $e_1>e_0$。调度区间之外仍满足长度边界。采用该调度时，还应记录各长度对应的多步验证误差和实际环境回报，判断增加时域是否有效。
 
 </details>
 
 ## 4. 实现与应用
 
-### 4.1 训练流程
-
-1. 在实际环境中采样，更新实际经验库。
-2. 用实际经验训练和验证概率系综。
-3. 采样一批实际状态，用当前策略展开最多 $k$ 步。
-4. 将模型转移分离计算图后写入模型缓冲区，按终止标志结束轨迹。
-5. 混合采样实际与模型数据，执行 SAC 更新。
-6. 定期刷新模型数据，控制旧模型与旧策略生成经验的保留时间。
-
-### 4.2 无人机实验
-
-可从低维状态的姿态或速度控制开始，先检验单步预测和终止语义，再比较 SAC 与 MBPO。报告实际交互量、模型训练时间、策略更新时间和任务成功率，单独统计模型样本数量。
-
-把 PPO 接到同一缓冲区需要重新处理策略分布和数据时效；SAC 的离策略更新机制与这里的数据复用方式更直接匹配。
+1. 在环境中执行动作，将真实转移写入环境经验库。
+2. 定期用环境经验库训练多个动力学模型，并从该库抽取一批状态作为展开起点。
+3. 用当前策略和模型生成至多 $k$ 步的短轨迹，把每一步的预测转移写入模型经验库。
+4. 从环境经验库和模型经验库按比例取样，用这一批转移更新 Critic 和 Actor，再缓慢更新目标网络。更新后的策略继续收集环境数据。
 
 ## 5. 分析与总结
 
-MBPO 将模型作用限制在数据生成阶段，通过短展开控制误差传播。模型内数据增加并不等于有效信息增加；展开长度、混合比例、缓冲区时效和实际环境数据覆盖共同决定训练结果。
+短展开将起点限制在实际访问过的状态。新策略在这些状态下选择的动作仍可能缺少数据，预测偏差会通过 $y$ 影响动作评分。比较展开长度或模型样本比例时，在相同环境交互预算下观察策略回报，可衡量模型经验带来的收益。
 
 ## 6. 关联与参考
 
-- 前置：[Dyna](02_dyna.md)、[SAC](../02_model-free-rl/06_sac.md)。
-- 对照：[PETS](04_pets.md)、[可微模型与策略梯度](07_differentiable-policy-optimization.md)。
-- Janner 等：[When to Trust Your Model: Model-Based Policy Optimization](https://proceedings.neurips.cc/paper_files/paper/2019/hash/5faf461eff3099671ad63c6f3f094f7f-Abstract.html)，NeurIPS 2019。
-- [MBPO 官方实现](https://github.com/jannerm/mbpo)。
+- [Dyna](02_dyna.md) · [SAC](../02_model-free-rl/06_sac.md) · [PETS](04_pets.md) · [可微模型与策略梯度](07_differentiable-policy-optimization.md)
+- Janner 等. [When to Trust Your Model: Model-Based Policy Optimization](https://proceedings.neurips.cc/paper_files/paper/2019/hash/5faf461eff3099671ad63c6f3f094f7f-Abstract.html)
+- [官方训练代码](https://github.com/jannerm/mbpo/blob/master/mbpo/algorithms/mbpo.py) · [官方模型环境](https://github.com/jannerm/mbpo/blob/master/mbpo/models/fake_env.py)

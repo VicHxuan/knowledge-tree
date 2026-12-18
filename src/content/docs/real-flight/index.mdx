@@ -1,6 +1,6 @@
 ---
 title: "真机飞行"
-description: "遥控链路、机载导航、四旋翼动力学、参数辨识与飞行链路延迟"
+description: "遥控与机载导航、PX4 与 Betaflight、四旋翼建模、辨识与延迟"
 sidebar:
   order: 1
 ---
@@ -9,13 +9,16 @@ import TopicIndex from '../../../components/TopicIndex.astro';
 
 ## 板块定位
 
-将观测、模型、轨迹与控制连接到真实无人机，保留版本、标定和验证记录。
+从遥控器或机载计算机发出一条指令，追踪它怎样改变四台电机的转速、机体的运动和下一次传感器读数。
 
 ## 阅读主线
 
-先建立遥控链路，再接入传感器、规划推理与控制执行。
+从[遥控输入](/knowledge-tree/real-flight/remote-control-setup/)或[机载导航](/knowledge-tree/real-flight/navigation-system-integration/)出发，选择所用的飞控。两篇都以向右滚转为例。
 
-以一次滚转指令为例，先从飞控输出推算各桨推力和机体运动，再用台架与飞行记录辨识模型参数。最后沿观测、决策与执行链路确定每条指令的生效时刻，在仿真中复现整段响应。
+- [PX4](/knowledge-tree/real-flight/px4/) 从飞行模式确定指令进入的控制环，沿推力和力矩分配追踪电机输出。[右滚转三拍算例](/knowledge-tree/real-flight/px4/#px4-roll-example)
+- [Betaflight](/knowledge-tree/real-flight/betaflight/) 从摇杆与油门通道出发，沿角速度控制、混控与限幅追踪电调指令。[单帧输入的四拍回放](/knowledge-tree/real-flight/betaflight/#bf-roll-replay)
+
+从电机输出继续推算[推力与机体运动](/knowledge-tree/real-flight/quadrotor-dynamics-and-control-modeling/)，用台架和飞行记录[辨识模型参数](/knowledge-tree/real-flight/real-to-sim-parameter-identification/)，再用[链路延迟](/knowledge-tree/real-flight/sim-to-real-latency-configuration/)还原指令生效的时刻。
 
 ## 主题目录
 
@@ -23,4 +26,4 @@ import TopicIndex from '../../../components/TopicIndex.astro';
 
 ## 下一步
 
-[飞行软件栈](/knowledge-tree/engineering-tools/px4-ros/) · [仿真到真机](/knowledge-tree/simulation-evaluation/sim-to-real/)
+[飞行软件栈](/knowledge-tree/engineering-tools/px4-ros/) · [迁移评估](/knowledge-tree/simulation-evaluation/evaluation-methodology/navigation-metrics/#43-迁移评估)

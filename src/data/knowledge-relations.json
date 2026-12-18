@@ -303,7 +303,7 @@
     },
     {
       "from": "simulation-evaluation/simulation-environment/simulator-overview",
-      "to": "simulation-evaluation/sim-to-real/sim-to-real-gap",
+      "to": "real-flight/real-to-sim-parameter-identification",
       "type": "related"
     },
     {
@@ -313,7 +313,7 @@
     },
     {
       "from": "learning-based-planning/learning-based-trajectory-planning/yopo",
-      "to": "simulation-evaluation/sim-to-real/sim-to-real-gap",
+      "to": "real-flight/navigation-system-integration",
       "type": "related"
     },
     {
@@ -548,11 +548,6 @@
     },
     {
       "from": "simulation-evaluation/evaluation-methodology/navigation-metrics",
-      "to": "simulation-evaluation/sim-to-real/sim-to-real-gap",
-      "type": "prerequisite"
-    },
-    {
-      "from": "simulation-evaluation/sim-to-real/sim-to-real-gap",
       "to": "real-flight/navigation-system-integration",
       "type": "prerequisite"
     },
@@ -564,6 +559,51 @@
     {
       "from": "real-flight/remote-control-setup",
       "to": "real-flight/navigation-system-integration",
+      "type": "related"
+    },
+    {
+      "from": "classical-planning-control/tracking-control/pid",
+      "to": "real-flight/px4",
+      "type": "prerequisite"
+    },
+    {
+      "from": "real-flight/remote-control-setup",
+      "to": "real-flight/px4",
+      "type": "related"
+    },
+    {
+      "from": "real-flight/navigation-system-integration",
+      "to": "real-flight/px4",
+      "type": "related"
+    },
+    {
+      "from": "real-flight/px4",
+      "to": "real-flight/quadrotor-dynamics-and-control-modeling",
+      "type": "related"
+    },
+    {
+      "from": "classical-planning-control/tracking-control/pid",
+      "to": "real-flight/betaflight",
+      "type": "prerequisite"
+    },
+    {
+      "from": "real-flight/remote-control-setup",
+      "to": "real-flight/betaflight",
+      "type": "related"
+    },
+    {
+      "from": "real-flight/navigation-system-integration",
+      "to": "real-flight/betaflight",
+      "type": "related"
+    },
+    {
+      "from": "real-flight/betaflight",
+      "to": "real-flight/quadrotor-dynamics-and-control-modeling",
+      "type": "related"
+    },
+    {
+      "from": "engineering-tools/px4-ros/px4-sitl",
+      "to": "real-flight/px4",
       "type": "related"
     },
     {
@@ -603,12 +643,12 @@
     },
     {
       "from": "real-flight/real-to-sim-parameter-identification",
-      "to": "simulation-evaluation/sim-to-real/sim-to-real-gap",
+      "to": "learning-based-planning/engineering-practice/rl-engineering-pitfalls",
       "type": "related"
     },
     {
       "from": "real-flight/sim-to-real-latency-configuration",
-      "to": "simulation-evaluation/sim-to-real/sim-to-real-gap",
+      "to": "real-flight/navigation-system-integration",
       "type": "related"
     },
     {
@@ -750,6 +790,156 @@
       "from": "llm-base/agent-systems/agent-harness-and-skills",
       "to": "llm-base/agent-systems/multi-agent-systems",
       "type": "prerequisite"
+    },
+    {
+      "from": "mathematics/linear-algebra-geometry/coordinate-transforms",
+      "to": "classical-planning-control/perception-slam/lidar-and-depth-projection",
+      "type": "prerequisite"
+    },
+    {
+      "from": "classical-planning-control/perception-slam/lidar-and-depth-projection",
+      "to": "classical-planning-control/perception-slam/fast-lio",
+      "type": "prerequisite"
+    },
+    {
+      "from": "learning-based-planning/neural-network-architectures/mlp",
+      "to": "learning-based-planning/neural-network-architectures/mixture-of-experts",
+      "type": "prerequisite"
+    },
+    {
+      "from": "learning-based-planning/rl-algorithms/model-based-rl/model-based-rl-foundations",
+      "to": "learning-based-planning/engineering-practice/world-model-training",
+      "type": "prerequisite"
+    },
+    {
+      "from": "learning-based-planning/rl-algorithms/model-based-rl/differentiable-policy-optimization",
+      "to": "learning-based-planning/rl-algorithms/model-based-rl/diffdreamer",
+      "type": "prerequisite"
+    },
+    {
+      "from": "learning-based-planning/rl-algorithms/model-based-rl/dreamer",
+      "to": "learning-based-planning/rl-algorithms/model-based-rl/diffdreamer",
+      "type": "prerequisite"
+    },
+    {
+      "from": "learning-based-planning/rl-algorithms/rl-foundations/reinforcement-learning-foundations",
+      "to": "learning-based-planning/imitation-and-skill-learning/imitation-learning",
+      "type": "prerequisite"
+    },
+    {
+      "from": "learning-based-planning/imitation-and-skill-learning/imitation-learning",
+      "to": "learning-based-planning/imitation-and-skill-learning/skill-representation",
+      "type": "prerequisite"
+    },
+    {
+      "from": "learning-based-planning/neural-network-architectures/encoder-decoder",
+      "to": "learning-based-planning/imitation-and-skill-learning/skill-representation",
+      "type": "prerequisite"
+    },
+    {
+      "from": "learning-based-planning/neural-network-architectures/mlp",
+      "to": "engineering-tools/inference-and-performance/model-export-and-inference",
+      "type": "prerequisite"
+    },
+    {
+      "from": "classical-planning-control/perception-slam/lidar-and-depth-projection",
+      "to": "classical-planning-control/perception-slam/visual-inertial-odometry",
+      "type": "related"
+    },
+    {
+      "from": "classical-planning-control/perception-slam/lidar-and-depth-projection",
+      "to": "learning-based-planning/learning-based-trajectory-planning/yopo",
+      "type": "related"
+    },
+    {
+      "from": "classical-planning-control/perception-slam/lidar-and-depth-projection",
+      "to": "real-flight/navigation-system-integration",
+      "type": "related"
+    },
+    {
+      "from": "learning-based-planning/neural-network-architectures/mixture-of-experts",
+      "to": "learning-based-planning/imitation-and-skill-learning/skill-representation",
+      "type": "related"
+    },
+    {
+      "from": "learning-based-planning/neural-network-architectures/mixture-of-experts",
+      "to": "learning-based-planning/rl-algorithms/rl-foundations/multi-critic",
+      "type": "related"
+    },
+    {
+      "from": "learning-based-planning/neural-network-architectures/mixture-of-experts",
+      "to": "learning-based-planning/neural-network-architectures/attention-transformer",
+      "type": "related"
+    },
+    {
+      "from": "learning-based-planning/engineering-practice/world-model-training",
+      "to": "learning-based-planning/rl-algorithms/model-based-rl/pets",
+      "type": "related"
+    },
+    {
+      "from": "learning-based-planning/engineering-practice/world-model-training",
+      "to": "learning-based-planning/rl-algorithms/model-based-rl/mbpo",
+      "type": "related"
+    },
+    {
+      "from": "learning-based-planning/engineering-practice/world-model-training",
+      "to": "learning-based-planning/rl-algorithms/model-based-rl/supermimic",
+      "type": "related"
+    },
+    {
+      "from": "learning-based-planning/engineering-practice/world-model-training",
+      "to": "learning-based-planning/rl-algorithms/model-based-rl/diffdreamer",
+      "type": "related"
+    },
+    {
+      "from": "learning-based-planning/rl-algorithms/model-based-rl/diffdreamer",
+      "to": "learning-based-planning/rl-algorithms/model-based-rl/shac",
+      "type": "related"
+    },
+    {
+      "from": "learning-based-planning/rl-algorithms/model-based-rl/diffdreamer",
+      "to": "learning-based-planning/rl-algorithms/model-based-rl/supermimic",
+      "type": "related"
+    },
+    {
+      "from": "learning-based-planning/imitation-and-skill-learning/skill-representation",
+      "to": "learning-based-planning/rl-algorithms/model-based-rl/supermimic",
+      "type": "related"
+    },
+    {
+      "from": "learning-based-planning/imitation-and-skill-learning/imitation-learning",
+      "to": "learning-based-planning/rl-algorithms/model-free-rl/ppo",
+      "type": "related"
+    },
+    {
+      "from": "engineering-tools/inference-and-performance/cpu-gpu-computation",
+      "to": "engineering-tools/inference-and-performance/model-export-and-inference",
+      "type": "related"
+    },
+    {
+      "from": "engineering-tools/inference-and-performance/cpu-gpu-computation",
+      "to": "engineering-tools/ppo-in-multi-gpu/distributed-rl-training-architecture",
+      "type": "related"
+    },
+    {
+      "from": "engineering-tools/inference-and-performance/cpu-gpu-computation",
+      "to": "simulation-evaluation/simulation-environment/simulator-overview",
+      "type": "related"
+    },
+    {
+      "from": "engineering-tools/inference-and-performance/cpu-gpu-computation",
+      "to": "learning-based-planning/engineering-practice/ppo-walkthrough",
+      "type": "related"
+    },
+    {
+      "from": "engineering-tools/inference-and-performance/model-export-and-inference",
+      "to": "real-flight/navigation-system-integration",
+      "type": "related"
+    },
+    {
+      "from": "engineering-tools/inference-and-performance/model-export-and-inference",
+      "to": "learning-based-planning/learning-based-trajectory-planning/yopo",
+      "type": "related"
     }
   ]
 }

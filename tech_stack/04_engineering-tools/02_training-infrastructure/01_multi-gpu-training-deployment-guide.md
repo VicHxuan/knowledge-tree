@@ -2,7 +2,7 @@
 
 ## 1. 概述
 
-训练部署将代码、模型、仿真环境和计算资源组成可恢复的实验。流程从资源与版本核对开始，经过单卡更新、多卡同步和目标负载验证，再进入正式运行、监控与检查点归档。
+把单卡的 64 个环境迁到八张卡上，配置中的 64 究竟表示整机总数还是每个进程的数量？两种解释会让采样量相差八倍。先从一次采样和更新核对数据规模，再用同一批配置检查中断后的恢复。
 
 ## 2. 基础与定义
 
@@ -20,15 +20,35 @@
 
 Docker 和 containerd 运行元数据按主机隔离，数据和模型按权限共享。图形缓存、编译缓存与仿真缓存使用已验证的隔离方式，防止跨主机或并发进程覆盖。持久训练输出通过显式挂载保存。
 
-镜像、驱动、GPU 架构和仿真版本共同决定运行兼容性；headless 模式仍可能需要图形驱动和渲染组件。先验证张量计算，再验证传感器生成与实际反向更新。[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+镜像、驱动、GPU 架构和仿真版本共同决定运行兼容性。headless 模式仍可能需要图形驱动和渲染组件。先验证张量计算，再验证传感器生成与实际反向更新。[NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+
+| 存放位置 | 典型内容 | 更新边界 |
+|---|---|---|
+| 宿主机 | 内核、GPU 驱动、容器运行时 | 按主机维护，核对驱动兼容性 |
+| 镜像 | 系统库、Python、框架、仿真依赖、固定版本源码 | 依赖变化时重建，保存镜像摘要 |
+| 只读挂载 | 场景、数据集、初始权重、开发期源码 | 独立版本化，记录实际读取的版本 |
+| 可写挂载 | 日志、检查点、运行缓存 | 产物按实验隔离，缓存按主机和版本隔离 |
+
+挂载目录会遮住镜像中同一路径的文件。若以挂载源码覆盖镜像源码，应同时记录宿主机的源码版本和未提交差异。[Docker 绑定挂载](https://docs.docker.com/engine/storage/bind-mounts/)
 
 ### 3.2 进程与资源
 
 每个 Rank 绑定明确设备，环境数、场景数和批量参数注明全局或局部语义。容器内编号可能不同于宿主机物理编号。GPU 显存、CPU、共享内存与输出存储分别测量。[Docker 资源配置](https://docs.docker.com/engine/containers/resource_constraints/)
 
+每张卡启动一个进程时，若 64 表示每个进程的环境数，整机就有 $8\times64=512$ 个环境。每个环境执行 256 步，每轮计数器应增加 $512\times256=131072$。这个数同时用来检查日志和恢复进度。
+
 ### 3.3 保存与恢复
 
-恢复状态包括模型、优化器、调度器、归一化、随机数、全局步数及任务所需的课程状态。精确延续还依赖环境与仿真状态的可恢复性；只恢复权重时按新实验记录。检查点完整写入并校验后，再作为恢复入口。
+恢复状态包括模型、优化器、调度器、归一化、随机数、全局步数及任务所需的课程状态。精确延续还依赖环境与仿真状态的可恢复性。只恢复权重时按新实验记录。检查点完整写入并校验后，再作为恢复入口。
+
+<details class="kt-derivation" id="resume-transition-counter">
+<summary>恢复后的计数核验</summary>
+
+假设检查点恰好保存在第二轮完成时，累计转移数为 `262144`。恢复后读回该值，再跑一轮，预期累计到 `393216`。若增量只有 `16384`，先核对日志是否只统计了一个进程的样本。
+
+下一步在相同输入上比较保存前后的归一化观测、策略输出和优化器步数。计数连续说明进度接上了，逐项对照才能检验训练状态。
+
+</details>
 
 ## 4. 实现与应用
 
@@ -92,7 +112,7 @@ systemctl is-active docker containerd
 
 **目录规划**
 
-每台服务器使用**主机专属**的系统缓存和训练输出目录。推荐结构如下：
+在共享存储上用 `HOST_ID` 区分主机，分别保存系统缓存和训练输出。
 
 ```text
 DATA_ROOT/
@@ -112,7 +132,7 @@ DATA_ROOT/
 
 **Docker 根目录迁移**
 
-只有确认当前系统盘容量不足，并且获得维护授权时才执行迁移。迁移前必须：
+系统盘容量不足且已获得维护授权时，先做以下迁移准备。
 
 1. 确认 Docker 和 containerd 的**实际**根目录与挂载类型。
 2. 保存现有容器、镜像和服务配置清单。
@@ -120,13 +140,13 @@ DATA_ROOT/
 4. 确认目标目录位于主机专属、空间足够的文件系统。
 5. 通知相关使用者，并停止依赖 Docker/containerd 的业务。
 
-迁移时停止相关服务，用 `rsync -aHAX --numeric-ids` 将**已核实的实际源目录**复制到新目录，再谨慎修改配置：
+迁移时停止相关服务，用 `rsync -aHAX --numeric-ids` 将**已核实的实际源目录**复制到新目录，再按照实际运行方式更新存储配置。
 
 - Docker 在 `daemon.json` 中使用 `data-root`。
 - containerd 在与当前版本兼容的配置中设置顶层 `root`。
 - 合并原配置，不要用空白模板覆盖原有运行时、Registry 或网络设置。
 
-重启后验证：
+重启后核对实际生效的目录与容器状态。
 
 ```bash
 docker info --format '{{.DockerRootDir}}'
@@ -163,7 +183,7 @@ rsync -aP \
 
 **镜像构建与迁移**
 
-优先固定 PyTorch、CUDA、仿真框架和算法库版本。修改 Python 源码且使用 Bind Mount 时，通常无需重建镜像；改变系统依赖、Dockerfile 或底层仿真组件后，应生成新镜像标签并重新验证。
+优先固定 PyTorch、CUDA、仿真框架和算法库版本。修改 Python 源码且使用 Bind Mount 时，通常无需重建镜像。改变系统依赖、Dockerfile 或底层仿真组件后，应生成新镜像标签并重新验证。
 
 ```bash
 docker build -t IMAGE_TAG .
@@ -176,7 +196,7 @@ docker save -o training-image.tar IMAGE_TAG
 
 **GPU 容器可用性**
 
-选择已准备好的 CUDA 测试镜像并确认容器能访问 GPU：
+用已准备好的 CUDA 测试镜像检查容器内部可见的 GPU。
 
 ```bash
 docker run --rm --gpus all CUDA_TEST_IMAGE nvidia-smi
@@ -202,7 +222,7 @@ torchrun --standalone --nnodes=1 --nproc-per-node=4 train.py
 
 **容器内启动示例**
 
-下面假设当前项目目录可被容器映射，训练镜像及程序入口已经验证：
+项目目录可以挂载且训练入口已通过单卡验证后，再在容器中启动四个进程。
 
 ```bash
 docker run --rm \
@@ -220,7 +240,7 @@ docker run --rm \
 
 **训练配置**
 
-配置文件必须明确：
+同一份配置要同时说明训练规模与每个进程的分工。
 
 | 字段 | 必须约定的语义 |
 |---|---|
@@ -232,7 +252,7 @@ docker run --rm \
 | Mini-batch | 本地大小、数量与更新次数 |
 | 随机种子 | 主种子及各 Rank 的派生方式 |
 
-不能依据参数名称猜测上述含义，应检查训练脚本实际实现并在配置中记录。
+结合训练脚本创建环境和分割批次的位置，核对每个配置项的含义。
 
 **多服务器模式**
 
@@ -258,7 +278,7 @@ docker run --rm \
 <details class="kt-derivation" id="experiment-records">
 <summary>正式运行与实验记录</summary>
 
-每次训练创建唯一实验目录：
+每次训练单独建目录，用同一实验编号保存配置、日志和检查点。
 
 ```text
 outputs/RUN_ID/
@@ -270,7 +290,7 @@ outputs/RUN_ID/
 └── diagnostics/
 ```
 
-建议固定并保存源代码提交号、镜像标签、随机种子、硬件信息、完整训练配置、初始化权重及数据版本。公共日志和检查点优先由 Rank 0 写入，避免多进程覆盖同一文件；各 Rank 的错误日志应单独保留。
+建议固定并保存源代码提交号、镜像标签、随机种子、硬件信息、完整训练配置、初始化权重及数据版本。公共日志和检查点优先由 Rank 0 写入，避免多进程覆盖同一文件。各 Rank 的错误日志应单独保留。
 
 </details>
 
@@ -291,14 +311,14 @@ docker logs --tail 200 CONTAINER_NAME
 
 **TensorBoard 与远程访问**
 
-在服务器上将 TensorBoard 限制为回环地址：
+服务器端的 TensorBoard 监听本机回环地址。
 
 ```bash
 tensorboard --logdir /path/to/outputs/RUN_ID/tensorboard \
   --host 127.0.0.1 --port 6006
 ```
 
-本地电脑通过 SSH 端口转发访问：
+本地通过 SSH 转发端口访问这次实验的日志。
 
 ```bash
 ssh -N -L 6006:127.0.0.1:6006 USER@SERVER_IP
@@ -313,9 +333,7 @@ ssh -N -L 6006:127.0.0.1:6006 USER@SERVER_IP
 
 **安全停止与恢复**
 
-优先使用程序提供的安全退出入口，等待完成正在执行的必要写入。恢复训练前检查是否保存：模型参数、优化器状态、学习率调度器、随机数状态、全局步数，以及任务所需的环境和课程状态。
-
-仅有模型权重不代表能够精确恢复此前训练。恢复后先做小规模验证，再继续目标负载。
+优先使用程序提供的安全退出入口，等待完成正在执行的必要写入。从检查点读回模型、优化器、学习率调度器、随机数、全局步数及环境与课程状态。按[计数核验算例](#resume-transition-counter)先验证一轮，再恢复目标负载。
 
 **常见故障**
 
@@ -332,13 +350,39 @@ NCCL 超时可能只是某个 Rank 更早发生异常的连锁结果，应从第
 
 </details>
 
+### 4.2 单机八卡配置
+
+沿用前面的八卡配置。测试时使用同一份配置分别跑单卡与八卡，先核对每个进程的环境数，再核对每轮全局步数的增量。
+
+| 核对项 | 记录内容 |
+|---|---|
+| 设备 | GPU 型号、单卡显存、设备拓扑、驱动版本 |
+| 主机 | CPU 型号与核心数、内存、共享内存、数据盘类型 |
+| 进程 | 全局 Rank、本地 Rank、容器内设备号与实际映射 |
+| 负载 | 各 Rank 的有效转移数、采样时长、更新时长和显存峰值 |
+
+若配置项表示整机环境数，就填 512 并按进程分配。若框架按每个进程独立创建环境，就填 64。两种写法都以运行时的本地张量形状为验收依据。
+
+### 4.3 训练监控
+
+以全局有效环境转移数为横轴。各 Rank 在同一个窗口结束时汇总成功数、完成回合数和有效转移数。公共曲线由 Rank 0 写入，单卡耗时和异常日志保留 Rank 标识。
+
+| 记录方式 | 横轴与写入约定 | 核对内容 |
+|---|---|---|
+| TensorBoard | 用 `add_scalar` 的 `global_step` 写入累计转移数 | 日志目录、步数增量、恢复后的重叠区间 |
+| W&B | 用 `define_metric` 将曲线绑定到 `env_steps`，与指标一同写入 | 实验 ID、指标定义和采样窗口 |
+
+本地留存可用 `wandb.init(mode="offline")`，将运行目录放入持久挂载。恢复训练时从检查点接续全局计数。比较实验前核对成功率分母、平滑窗口与评估频率。
+
 ## 5. 分析与总结
 
-部署验收以完整训练更新和可读取检查点为证据。故障定位从最早异常开始，再检查跨 Rank 传播；NCCL 超时可能由某个进程先发生 OOM 或环境异常引起。训练曲线的算法解释见[训练指标与诊断](/knowledge-tree/learning-based-planning/engineering-practice/tensorboard-metrics/)。
+部署验收以完整训练更新和可读取检查点为证据。故障定位从最早异常开始，再检查跨 Rank 传播。NCCL 超时可能由某个进程先发生 OOM 或环境异常引起。训练曲线的算法解释见[训练指标与诊断](/knowledge-tree/learning-based-planning/engineering-practice/tensorboard-metrics/)。
 
 ## 6. 关联与参考
 
 - [分布式训练架构](./02_distributed-rl-training-architecture.md)。
+- [模型导出与推理部署](../03_inference-and-performance/01_model-export-and-inference.md)。
+- [PyTorch TensorBoard 接口](https://docs.pytorch.org/docs/2.9/tensorboard.html)、W&B 的[运行模式](https://github.com/wandb/wandb/blob/main/wandb/sdk/wandb_init.py)和[指标定义](https://github.com/wandb/wandb/blob/main/wandb/sdk/wandb_run.py)。
 - [PyTorch torchrun](https://docs.pytorch.org/docs/stable/elastic/run.html)。
 - [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/)。
 - [Docker 存储](https://docs.docker.com/engine/storage/)。

@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="796" viewBox="0 0 760 796" role="img" aria-labelledby="quad-response-title quad-response-desc">
+<title id="quad-response-title">旋翼转速、单桨推力与右滚角速度的阶跃响应</title>
+<desc id="quad-response-desc">合成数据，每 5 毫秒更新一次。转速差和推力差均按左侧单桨减右侧单桨计算。300 毫秒时目标角速度回零，目标转速差变负，实际转速差仍为每秒 3.67 转。实际推力差在 320 与 325 毫秒之间变号。滚转角速度的采样峰值为 320 毫秒处每秒 0.452 弧度。</desc>
+<rect width="760" height="796" fill="white"/>
+<g font-family="Noto Sans CJK SC,Microsoft YaHei,sans-serif" font-size="17" fill="#192e38">
+<text x="22" y="30" fill="#49616b" font-size="16" text-anchor="start" font-weight="400">合成响应 · 每 5 ms 采样一次</text>
+<path d="M420 24H462" fill="none" stroke="#65498a" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<text x="471" y="30" fill="#65498a" font-size="17" text-anchor="start" font-weight="400">目标值</text>
+<path d="M584 24H626" fill="none" stroke="#00675e" stroke-width="3.4" stroke-linejoin="round"/>
+<text x="636" y="30" fill="#00675e" font-size="17" text-anchor="start" font-weight="400">实际值</text>
+<text x="22" y="69" fill="#192e38" font-size="19" text-anchor="start" font-weight="600">左右转速差   r/s</text>
+<rect x="353" y="90" width="18.6" height="176" fill="#fff2e7"/>
+<path d="M74 90V266" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M167 90V266" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M260 90V266" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M446 90V266" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M539 90V266" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M632 90V266" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M725 90V266" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M68 266H726" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="59" y="272" fill="#49616b" font-size="16" text-anchor="end" font-weight="400">−4</text>
+<path d="M68 234H726" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="59" y="240" fill="#49616b" font-size="16" text-anchor="end" font-weight="400">−2</text>
+<path d="M68 202H726" fill="none" stroke="#889d9d" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="59" y="208" fill="#49616b" font-size="16" text-anchor="end" font-weight="400">0</text>
+<path d="M68 170H726" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="59" y="176" fill="#49616b" font-size="16" text-anchor="end" font-weight="400">2</text>
+<path d="M68 138H726" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="59" y="144" fill="#49616b" font-size="16" text-anchor="end" font-weight="400">4</text>
+<path d="M68 106H726" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="59" y="112" fill="#49616b" font-size="16" text-anchor="end" font-weight="400">6</text>
+<path d="M353 90V266" fill="none" stroke="#ad441c" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M74 102.592H78.65V102.78H83.3V103.12H87.95V103.582H92.6V104.141H97.25V104.779H101.9V105.479H106.55V106.228H111.2V107.016H115.85V107.834H120.5V108.675H125.15V109.534H129.8V110.406H134.45V111.286H139.1V112.172H143.75V113.061H148.4V113.952H153.05V114.843H157.7V115.732H162.35V116.619H167V117.501H171.65V118.378H176.3V119.25H180.95V120.116H185.6V120.974H190.25V121.826H194.9V122.67H199.55V123.506H204.2V124.335H208.85V125.155H213.5V125.968H218.15V126.773H222.8V127.57H227.45V128.358H232.1V129.139H236.75V129.911H241.4V130.676H246.05V131.432H250.7V132.181H255.35V132.922H260V133.656H264.65V134.381H269.3V135.099H273.95V135.809H278.6V136.512H283.25V137.208H287.9V137.896H292.55V138.577H297.2V139.25H301.85V139.917H306.5V140.576H311.15V141.229H315.8V141.874H320.45V142.513H325.1V143.145H329.75V143.77H334.4V144.388H339.05V145H343.7V145.606H348.35V146.205H353V246.205H357.65V246.603H362.3V246.844H366.95V246.956H371.6V246.965H376.25V246.89H380.9V246.746H385.55V246.547H390.2V246.304H394.85V246.024H399.5V245.716H404.15V245.384H408.8V245.034H413.45V244.67H418.1V244.295H422.75V243.91H427.4V243.52H432.05V243.125H436.7V242.726H441.35V242.326H446V241.925H450.65V241.523H455.3V241.122H459.95V240.721H464.6V240.322H469.25V239.925H473.9V239.53H478.55V239.138H483.2V238.749H487.85V238.363H492.5V237.981H497.15V237.602H501.8V237.226H506.45V236.854H511.1V236.485H515.75V236.121H520.4V235.759H525.05V235.402H529.7V235.048H534.35V234.697H539V234.35H543.65V234.007H548.3V233.668H552.95V233.332H557.6V232.999H562.25V232.67H566.9V232.344H571.55V232.022H576.2V231.703H580.85V231.388H585.5V231.076H590.15V230.767H594.8V230.462H599.45V230.159H604.1V229.86H608.75V229.564H613.4V229.271H618.05V228.982H622.7V228.695H627.35V228.412H632V228.131H636.65V227.854H641.3V227.579H645.95V227.307H650.6V227.038H655.25V226.772H659.9V226.509H664.55V226.249H669.2V225.991H673.85V225.736H678.5V225.484H683.15V225.235H687.8V224.988H692.45V224.744H697.1V224.502H701.75V224.263H706.4V224.027H711.05V223.793H715.7V223.561H720.35V223.332H725V223.105H725" fill="none" stroke="#65498a" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<path d="M74 202L78.65 183.379L83.3 168.395L87.95 156.353L92.6 146.693L97.25 138.965L101.9 132.808L106.55 127.928L111.2 124.089L115.85 121.099L120.5 118.803L125.15 117.074L129.8 115.81L134.45 114.927L139.1 114.356L143.75 114.021L148.4 113.874L153.05 113.886L157.7 114.033L162.35 114.303L167 114.695L171.65 115.185L176.3 115.751L180.95 116.377L185.6 117.049L190.25 117.757L194.9 118.493L199.55 119.249L204.2 120.021L208.85 120.803L213.5 121.593L218.15 122.386L222.8 123.182L227.45 123.978L232.1 124.772L236.75 125.564L241.4 126.352L246.05 127.136L250.7 127.915L255.35 128.688L260 129.455L264.65 130.216L269.3 130.97L273.95 131.718L278.6 132.459L283.25 133.193L287.9 133.92L292.55 134.639L297.2 135.352L301.85 136.058L306.5 136.756L311.15 137.448L315.8 138.132L320.45 138.809L325.1 139.479L329.75 140.143L334.4 140.799L339.05 141.449L343.7 142.091L348.35 142.727L353 143.356L357.65 162.604L362.3 178.207L366.95 190.86L371.6 201.124L376.25 209.449L380.9 216.196L385.55 221.66L390.2 226.077L394.85 229.638L399.5 232.499L404.15 234.787L408.8 236.604L413.45 238.034L418.1 239.147L422.75 239.998L427.4 240.632L432.05 241.089L436.7 241.402L441.35 241.605L446 241.716L450.65 241.748L455.3 241.713L459.95 241.622L464.6 241.48L469.25 241.285L473.9 241.05L478.55 240.783L483.2 240.491L487.85 240.179L492.5 239.853L497.15 239.516L501.8 239.17L506.45 238.819L511.1 238.463L515.75 238.105L520.4 237.746L525.05 237.386L529.7 237.026L534.35 236.668L539 236.311L543.65 235.956L548.3 235.603L552.95 235.252L557.6 234.905L562.25 234.559L566.9 234.217L571.55 233.878L576.2 233.542L580.85 233.209L585.5 232.88L590.15 232.553L594.8 232.23L599.45 231.91L604.1 231.593L608.75 231.28L613.4 230.969L618.05 230.662L622.7 230.358L627.35 230.057L632 229.759L636.65 229.465L641.3 229.173L645.95 228.885L650.6 228.599L655.25 228.317L659.9 228.038L664.55 227.761L669.2 227.487L673.85 227.217L678.5 226.949L683.15 226.684L687.8 226.422L692.45 226.162L697.1 225.906L701.75 225.652L706.4 225.401L711.05 225.152L715.7 224.906L720.35 224.663L725 224.422" fill="none" stroke="#00675e" stroke-width="3.4" stroke-linejoin="round"/>
+<text x="353" y="69" fill="#ad441c" font-size="17" text-anchor="middle" font-weight="600">300 ms 目标回零</text>
+<text x="726" y="69" fill="#49616b" font-size="16" text-anchor="end" font-weight="400">差值均取左减右</text>
+<path d="M353 143.356l35 -19h20" fill="none" stroke="#00675e" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="353" cy="143.356" r="5" fill="#00675e" stroke="white" stroke-width="1.6"/>
+<rect x="415" y="112.356" width="184" height="24" fill="white"/>
+<text x="419" y="130.356" fill="#00675e" font-size="17" text-anchor="start" font-weight="500">实际转速差  +3.67 r/s</text>
+<path d="M353 246.205h-30l-11 -11" fill="none" stroke="#65498a" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="353" cy="246.205" r="5" fill="#65498a" stroke="white" stroke-width="1.6"/>
+<rect x="144" y="222.205" width="165" height="24" fill="white"/>
+<text x="304" y="240.205" fill="#65498a" font-size="17" text-anchor="end" font-weight="500">目标转速差  −2.76 r/s</text>
+<text x="22" y="295" fill="#192e38" font-size="19" text-anchor="start" font-weight="600">单桨推力差   N</text>
+<rect x="353" y="316" width="18.6" height="180" fill="#fff2e7"/>
+<path d="M74 316V496" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M167 316V496" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M260 316V496" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M446 316V496" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M539 316V496" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M632 316V496" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M725 316V496" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M68 496H726" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="59" y="502" fill="#49616b" font-size="16" text-anchor="end" font-weight="400">−0.10</text>
+<path d="M68 462.667H726" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="59" y="468.667" fill="#49616b" font-size="16" text-anchor="end" font-weight="400">−0.05</text>
+<path d="M68 429.333H726" fill="none" stroke="#889d9d" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="59" y="435.333" fill="#49616b" font-size="16" text-anchor="end" font-weight="400">0.00</text>
+<path d="M68 396H726" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="59" y="402" fill="#49616b" font-size="16" text-anchor="end" font-weight="400">0.05</text>
+<path d="M68 362.667H726" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="59" y="368.667" fill="#49616b" font-size="16" text-anchor="end" font-weight="400">0.10</text>
+<path d="M68 329.333H726" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="59" y="335.333" fill="#49616b" font-size="16" text-anchor="end" font-weight="400">0.15</text>
+<path d="M353 316V496" fill="none" stroke="#ad441c" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M74 429.333L78.65 408.291L83.3 391.349L87.95 377.73L92.6 366.806L97.25 358.069L101.9 351.109L106.55 345.596L111.2 341.262L115.85 337.888L120.5 335.299L125.15 333.352L129.8 331.93L134.45 330.938L139.1 330.299L143.75 329.925L148.4 329.762L153.05 329.779L157.7 329.948L162.35 330.256L167 330.701L171.65 331.255L176.3 331.896L180.95 332.603L185.6 333.363L190.25 334.163L194.9 334.994L199.55 335.849L204.2 336.721L208.85 337.604L213.5 338.496L218.15 339.393L222.8 340.292L227.45 341.191L232.1 342.088L236.75 342.983L241.4 343.873L246.05 344.758L250.7 345.638L255.35 346.511L260 347.378L264.65 348.238L269.3 349.09L273.95 349.935L278.6 350.772L283.25 351.601L287.9 352.422L292.55 353.235L297.2 354.041L301.85 354.838L306.5 355.627L311.15 356.408L315.8 357.181L320.45 357.946L325.1 358.703L329.75 359.453L334.4 360.194L339.05 360.928L343.7 361.654L348.35 362.373L353 363.084L357.65 384.811L362.3 402.437L366.95 416.739L371.6 428.343L376.25 437.755L380.9 445.384L385.55 451.56L390.2 456.552L394.85 460.576L399.5 463.807L404.15 466.391L408.8 468.442L413.45 470.057L418.1 471.312L422.75 472.271L427.4 472.986L432.05 473.5L436.7 473.851L441.35 474.08L446 474.203L450.65 474.239L455.3 474.199L459.95 474.096L464.6 473.934L469.25 473.714L473.9 473.448L478.55 473.145L483.2 472.815L487.85 472.463L492.5 472.095L497.15 471.714L501.8 471.323L506.45 470.926L511.1 470.525L515.75 470.12L520.4 469.714L525.05 469.308L529.7 468.901L534.35 468.496L539 468.093L543.65 467.692L548.3 467.293L552.95 466.897L557.6 466.504L562.25 466.115L566.9 465.728L571.55 465.345L576.2 464.965L580.85 464.589L585.5 464.217L590.15 463.848L594.8 463.483L599.45 463.121L604.1 462.764L608.75 462.409L613.4 462.059L618.05 461.712L622.7 461.368L627.35 461.028L632 460.692L636.65 460.359L641.3 460.03L645.95 459.704L650.6 459.382L655.25 459.063L659.9 458.747L664.55 458.434L669.2 458.125L673.85 457.82L678.5 457.517L683.15 457.218L687.8 456.922L692.45 456.629L697.1 456.339L701.75 456.052L706.4 455.768L711.05 455.487L715.7 455.209L720.35 454.934L725 454.663" fill="none" stroke="#00675e" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="M372.089 429.333l34 -39h21" fill="none" stroke="#ad441c" stroke-width="1.5" stroke-linejoin="round"/>
+<circle cx="372.089" cy="429.333" r="5" fill="#ad441c" stroke="white" stroke-width="1.6"/>
+<rect x="437" y="378.333" width="195" height="23" fill="white"/>
+<text x="442" y="395.333" fill="#ad441c" font-size="17" text-anchor="start" font-weight="500">320–325 ms  推力差变号</text>
+<text x="22" y="527" fill="#192e38" font-size="19" text-anchor="start" font-weight="600">滚转角速度   rad/s</text>
+<rect x="353" y="548" width="18.6" height="179" fill="#fff2e7"/>
+<path d="M74 548V727" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M167 548V727" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M260 548V727" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M446 548V727" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M539 548V727" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M632 548V727" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M725 548V727" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round" stroke-dasharray="3 4"/>
+<path d="M68 727H726" fill="none" stroke="#889d9d" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="59" y="733" fill="#49616b" font-size="16" text-anchor="end" font-weight="400">0.00</text>
+<path d="M68 684.381H726" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="59" y="690.381" fill="#49616b" font-size="16" text-anchor="end" font-weight="400">0.25</text>
+<path d="M68 641.762H726" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="59" y="647.762" fill="#49616b" font-size="16" text-anchor="end" font-weight="400">0.50</text>
+<path d="M68 599.143H726" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="59" y="605.143" fill="#49616b" font-size="16" text-anchor="end" font-weight="400">0.75</text>
+<path d="M68 556.524H726" fill="none" stroke="#cedcda" stroke-width="1" stroke-linejoin="round"/>
+<text x="59" y="562.524" fill="#49616b" font-size="16" text-anchor="end" font-weight="400">1.00</text>
+<path d="M353 548V727" fill="none" stroke="#ad441c" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M74 556.524H353V727H725" fill="none" stroke="#65498a" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="9 5"/>
+<path d="M74 727L78.65 726.677L83.3 726.094L87.95 725.303L92.6 724.343L97.25 723.25L101.9 722.05L106.55 720.765L111.2 719.414L115.85 718.011L120.5 716.568L125.15 715.095L129.8 713.601L134.45 712.091L139.1 710.572L143.75 709.046L148.4 707.519L153.05 705.991L157.7 704.466L162.35 702.946L167 701.433L171.65 699.928L176.3 698.433L180.95 696.949L185.6 695.477L190.25 694.016L194.9 692.569L199.55 691.135L204.2 689.714L208.85 688.306L213.5 686.913L218.15 685.533L222.8 684.167L227.45 682.814L232.1 681.476L236.75 680.151L241.4 678.84L246.05 677.542L250.7 676.258L255.35 674.987L260 673.73L264.65 672.485L269.3 671.254L273.95 670.036L278.6 668.831L283.25 667.638L287.9 666.458L292.55 665.29L297.2 664.135L301.85 662.992L306.5 661.861L311.15 660.743L315.8 659.636L320.45 658.54L325.1 657.457L329.75 656.384L334.4 655.324L339.05 654.274L343.7 653.236L348.35 652.208L353 651.192L357.65 650.509L362.3 650.096L366.95 649.903L371.6 649.888L376.25 650.017L380.9 650.263L385.55 650.604L390.2 651.022L394.85 651.501L399.5 652.03L404.15 652.599L408.8 653.199L413.45 653.823L418.1 654.468L422.75 655.126L427.4 655.796L432.05 656.474L436.7 657.157L441.35 657.843L446 658.532L450.65 659.221L455.3 659.909L459.95 660.596L464.6 661.28L469.25 661.961L473.9 662.638L478.55 663.31L483.2 663.977L487.85 664.639L492.5 665.295L497.15 665.945L501.8 666.59L506.45 667.228L511.1 667.86L515.75 668.485L520.4 669.105L525.05 669.718L529.7 670.325L534.35 670.926L539 671.521L543.65 672.11L548.3 672.692L552.95 673.268L557.6 673.839L562.25 674.403L566.9 674.961L571.55 675.514L576.2 676.061L580.85 676.601L585.5 677.137L590.15 677.666L594.8 678.19L599.45 678.709L604.1 679.222L608.75 679.729L613.4 680.231L618.05 680.728L622.7 681.219L627.35 681.706L632 682.187L636.65 682.663L641.3 683.134L645.95 683.6L650.6 684.061L655.25 684.517L659.9 684.968L664.55 685.415L669.2 685.856L673.85 686.294L678.5 686.726L683.15 687.154L687.8 687.577L692.45 687.996L697.1 688.41L701.75 688.82L706.4 689.226L711.05 689.627L715.7 690.024L720.35 690.417L725 690.805" fill="none" stroke="#00675e" stroke-width="3.4" stroke-linejoin="round"/>
+<path d="M371.6 649.888l36 -47h20" fill="none" stroke="#ad441c" stroke-width="1.6" stroke-linejoin="round"/>
+<circle cx="371.6" cy="649.888" r="5.7" fill="#ad441c" stroke="white" stroke-width="1.6"/>
+<rect x="437" y="576.888" width="162" height="50" fill="white"/>
+<text x="444" y="594.888" fill="#ad441c" font-size="17" text-anchor="start" font-weight="500">320 ms  角速度峰值</text>
+<text x="444" y="619.888" fill="#ad441c" font-size="18" text-anchor="start" font-weight="600">0.452 rad/s</text>
+<path d="M74 727v6" fill="none" stroke="#49616b" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="74" y="754" fill="#49616b" font-size="16" text-anchor="middle" font-weight="400">0</text>
+<path d="M167 727v6" fill="none" stroke="#49616b" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="167" y="754" fill="#49616b" font-size="16" text-anchor="middle" font-weight="400">100</text>
+<path d="M260 727v6" fill="none" stroke="#49616b" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="260" y="754" fill="#49616b" font-size="16" text-anchor="middle" font-weight="400">200</text>
+<path d="M353 727v6" fill="none" stroke="#ad441c" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="353" y="754" fill="#ad441c" font-size="16" text-anchor="middle" font-weight="600">300</text>
+<path d="M446 727v6" fill="none" stroke="#49616b" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="446" y="754" fill="#49616b" font-size="16" text-anchor="middle" font-weight="400">400</text>
+<path d="M539 727v6" fill="none" stroke="#49616b" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="539" y="754" fill="#49616b" font-size="16" text-anchor="middle" font-weight="400">500</text>
+<path d="M632 727v6" fill="none" stroke="#49616b" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="632" y="754" fill="#49616b" font-size="16" text-anchor="middle" font-weight="400">600</text>
+<path d="M725 727v6" fill="none" stroke="#49616b" stroke-width="1.3" stroke-linejoin="round"/>
+<text x="725" y="754" fill="#49616b" font-size="16" text-anchor="middle" font-weight="400">700</text>
+<text x="400" y="784" fill="#192e38" font-size="17" text-anchor="middle" font-weight="400">时间  /  ms</text>
+</g>
+</svg>

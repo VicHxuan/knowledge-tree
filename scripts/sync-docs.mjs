@@ -251,7 +251,7 @@ function main() {
   const files = written.map((w) => ({ path: w.outPath, content: w.text }));
   files.push({ path: STATS_PATH, content: JSON.stringify(s, null, 2) + '\n' });
   // Public downloads are an explicit allowlist; private reference trees are never copied.
-  const downloads = ['examples/ppo_core.py'];
+  const downloads = ['examples/ppo_core.py', 'examples/real_to_sim.py'];
   for (const source of downloads) {
     const path = join(ROOT, source);
     if (!existsSync(path)) throw new Error(`download source missing: ${source}`);

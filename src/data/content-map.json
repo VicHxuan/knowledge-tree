@@ -365,11 +365,11 @@
       "source": "tech_stack/03_learning-based-planning/02_rl-algorithms/03_model-based-rl/04_pets.md",
       "output": "src/content/docs/learning-based-planning/rl-algorithms/model-based-rl/pets.md",
       "slug": "learning-based-planning/rl-algorithms/model-based-rl/pets",
-      "title": "PETS：概率系综与轨迹采样",
+      "title": "PETS：概率动力学模型与轨迹采样",
       "label": "PETS",
       "order": 4,
       "status": "published",
-      "description": "概率系综、TS¹ 与 TS∞、CEM 与滚动规划"
+      "description": "多个动力学模型的预测、轨迹采样与滚动规划"
     },
     {
       "source": "tech_stack/03_learning-based-planning/02_rl-algorithms/03_model-based-rl/03_mbpo.md",
@@ -442,6 +442,16 @@
       "description": "共享可微世界模型、多步预测与运动控制策略学习"
     },
     {
+      "source": "tech_stack/03_learning-based-planning/02_rl-algorithms/03_model-based-rl/11_diffdreamer.md",
+      "output": "src/content/docs/learning-based-planning/rl-algorithms/model-based-rl/diffdreamer.md",
+      "slug": "learning-based-planning/rl-algorithms/model-based-rl/diffdreamer",
+      "title": "DiffDreamer：世界模型与可微仿真",
+      "label": "DiffDreamer",
+      "order": 11,
+      "status": "published",
+      "description": "可微仿真预测自身运动，潜在世界模型预测环境变化，两个信号共同训练策略"
+    },
+    {
       "source": "tech_stack/03_learning-based-planning/03_engineering-practice/01_ppo-walkthrough.md",
       "output": "src/content/docs/learning-based-planning/engineering-practice/ppo-walkthrough.md",
       "slug": "learning-based-planning/engineering-practice/ppo-walkthrough",
@@ -470,6 +480,16 @@
       "order": 3,
       "status": "published",
       "description": "训练诊断沿着任务结果、数据采样、策略更新和系统性能逐层定位问题"
+    },
+    {
+      "source": "tech_stack/03_learning-based-planning/03_engineering-practice/04_world-model-training.md",
+      "output": "src/content/docs/learning-based-planning/engineering-practice/world-model-training.md",
+      "slug": "learning-based-planning/engineering-practice/world-model-training",
+      "title": "世界模型训练与验证",
+      "label": "世界模型训练与验证",
+      "order": 4,
+      "status": "published",
+      "description": "从轨迹采样、多步预测与模型分歧，到新模型的独立验证和策略更新"
     },
     {
       "source": "tech_stack/04_engineering-tools/01_flight-stack/03_px4-mavros.md",
@@ -509,35 +529,55 @@
       "label": "无人机导航系统部署与验证",
       "order": 2,
       "status": "published",
-      "description": "机载导航沿“传感器 → 状态估计 → 观测构造 → 规划推理 → 轨迹解码 → 控制执行”闭环运行"
+      "description": "跟踪机载观测、规划推理与控制执行，按阶段验证飞行表现，定位仿真与实机的响应偏差。"
     },
     {
-      "source": "tech_stack/06_real-flight/03_quadrotor-dynamics-and-control-modeling.md",
+      "source": "tech_stack/06_real-flight/03_px4.md",
+      "output": "src/content/docs/real-flight/px4.md",
+      "slug": "real-flight/px4",
+      "title": "PX4 飞行控制系统",
+      "label": "PX4 飞行控制系统",
+      "order": 3,
+      "status": "published",
+      "description": "从手动、任务与 Offboard 指令进入多旋翼控制环，沿力矩与推力分配追踪四路电机输出。"
+    },
+    {
+      "source": "tech_stack/06_real-flight/04_betaflight.md",
+      "output": "src/content/docs/real-flight/betaflight.md",
+      "slug": "real-flight/betaflight",
+      "title": "Betaflight 飞行控制系统",
+      "label": "Betaflight 飞行控制系统",
+      "order": 4,
+      "status": "published",
+      "description": "以 Acro 右滚转为例，沿遥控通道、角速度反馈、前馈、四电机混控与电调输出核对每拍响应。"
+    },
+    {
+      "source": "tech_stack/06_real-flight/05_quadrotor-dynamics-and-control-modeling.md",
       "output": "src/content/docs/real-flight/quadrotor-dynamics-and-control-modeling.md",
       "slug": "real-flight/quadrotor-dynamics-and-control-modeling",
       "title": "四旋翼动力学与飞控响应建模",
       "label": "四旋翼动力学与飞控响应建模",
-      "order": 3,
+      "order": 5,
       "status": "published",
       "description": "从总推力和角速度指令出发，经 PID、混控、推力映射与电机响应，计算四旋翼的受力与运动。"
     },
     {
-      "source": "tech_stack/06_real-flight/04_real-to-sim-parameter-identification.md",
+      "source": "tech_stack/06_real-flight/06_real-to-sim-parameter-identification.md",
       "output": "src/content/docs/real-flight/real-to-sim-parameter-identification.md",
       "slug": "real-flight/real-to-sim-parameter-identification",
       "title": "Real-to-Sim 参数辨识",
       "label": "Real-to-Sim 参数辨识",
-      "order": 4,
+      "order": 6,
       "status": "published",
       "description": "结合台架测量与飞行记录辨识惯量、推力曲面、电机动态和飞控参数，再用独立航次验证模型。"
     },
     {
-      "source": "tech_stack/06_real-flight/05_sim-to-real-latency-configuration.md",
+      "source": "tech_stack/06_real-flight/07_sim-to-real-latency-configuration.md",
       "output": "src/content/docs/real-flight/sim-to-real-latency-configuration.md",
       "slug": "real-flight/sim-to-real-latency-configuration",
       "title": "Sim-to-Real 飞行链路延迟配置",
       "label": "Sim-to-Real 飞行链路延迟配置",
-      "order": 5,
+      "order": 7,
       "status": "published",
       "description": "沿观测采集、策略推理、飞控读取和电调执行追踪时延，配置仿真中的采样、缓存与指令队列。"
     },
@@ -712,6 +752,16 @@
       "description": "运动补偿与检测、数据关联、预测与规划的定义、计算与应用"
     },
     {
+      "source": "tech_stack/02_classical-planning-control/01_perception-slam/00_lidar-and-depth-projection.md",
+      "output": "src/content/docs/classical-planning-control/perception-slam/lidar-and-depth-projection.md",
+      "slug": "classical-planning-control/perception-slam/lidar-and-depth-projection",
+      "title": "激光雷达与深度图表示",
+      "label": "激光雷达与深度图表示",
+      "order": 0,
+      "status": "published",
+      "description": "从激光测距和光轴深度到点云投影、四视角表示与深度补全"
+    },
+    {
       "source": "tech_stack/02_classical-planning-control/02_path-search/04_kinodynamic-search.md",
       "output": "src/content/docs/classical-planning-control/path-search/kinodynamic-search.md",
       "slug": "classical-planning-control/path-search/kinodynamic-search",
@@ -792,6 +842,16 @@
       "description": "融合层级、时间聚合、缺失与可信度、损失与梯度的定义、计算与应用"
     },
     {
+      "source": "tech_stack/03_learning-based-planning/01_neural-network-architectures/08_mixture-of-experts.md",
+      "output": "src/content/docs/learning-based-planning/neural-network-architectures/mixture-of-experts.md",
+      "slug": "learning-based-planning/neural-network-architectures/mixture-of-experts",
+      "title": "混合专家模型",
+      "label": "混合专家模型",
+      "order": 8,
+      "status": "published",
+      "description": "从任务线索、专家路由和梯度分配理解多任务策略的分工"
+    },
+    {
       "source": "tech_stack/03_learning-based-planning/04_learning-based-trajectory-planning/01_learning-based-planning-overview.md",
       "output": "src/content/docs/learning-based-planning/learning-based-trajectory-planning/learning-based-planning-overview.md",
       "slug": "learning-based-planning/learning-based-trajectory-planning/learning-based-planning-overview",
@@ -832,6 +892,26 @@
       "description": "候选选择将连续规划分成两步：生成有限条可执行轨迹，再根据当前场景选择其中一条"
     },
     {
+      "source": "tech_stack/03_learning-based-planning/05_imitation-and-skill-learning/01_imitation-learning.md",
+      "output": "src/content/docs/learning-based-planning/imitation-and-skill-learning/imitation-learning.md",
+      "slug": "learning-based-planning/imitation-and-skill-learning/imitation-learning",
+      "title": "模仿学习",
+      "label": "模仿学习",
+      "order": 1,
+      "status": "published",
+      "description": "从专家动作监督、分布偏移与 DAgger 到参考运动跟踪"
+    },
+    {
+      "source": "tech_stack/03_learning-based-planning/05_imitation-and-skill-learning/02_skill-representation.md",
+      "output": "src/content/docs/learning-based-planning/imitation-and-skill-learning/skill-representation.md",
+      "slug": "learning-based-planning/imitation-and-skill-learning/skill-representation",
+      "title": "运动技能表示与迁移",
+      "label": "运动技能表示与迁移",
+      "order": 2,
+      "status": "published",
+      "description": "用蒸馏与潜变量组织运动技能，比较分阶段训练与联合学习"
+    },
+    {
       "source": "tech_stack/04_engineering-tools/01_flight-stack/02_ros2.md",
       "output": "src/content/docs/engineering-tools/px4-ros/ros2.md",
       "slug": "engineering-tools/px4-ros/ros2",
@@ -850,6 +930,26 @@
       "order": 2,
       "status": "published",
       "description": "同步分布式 PPO 将环境采样分配到多个 Rank，每个 Rank 保留网络副本和本地数据，再通过梯度同步执行共同更新"
+    },
+    {
+      "source": "tech_stack/04_engineering-tools/03_inference-and-performance/01_model-export-and-inference.md",
+      "output": "src/content/docs/engineering-tools/inference-and-performance/model-export-and-inference.md",
+      "slug": "engineering-tools/inference-and-performance/model-export-and-inference",
+      "title": "模型导出与推理部署",
+      "label": "模型导出与推理部署",
+      "order": 1,
+      "status": "published",
+      "description": "从 PyTorch 导出 ONNX，在 TensorRT 或 RKNN 上验证输入输出、精度与端到端时延"
+    },
+    {
+      "source": "tech_stack/04_engineering-tools/03_inference-and-performance/02_cpu-gpu-computation.md",
+      "output": "src/content/docs/engineering-tools/inference-and-performance/cpu-gpu-computation.md",
+      "slug": "engineering-tools/inference-and-performance/cpu-gpu-computation",
+      "title": "CPU 与 GPU 计算架构及性能分析",
+      "label": "CPU 与 GPU 计算架构及性能分析",
+      "order": 2,
+      "status": "published",
+      "description": "从张量流向、内存带宽和同步时序定位训练与推理瓶颈"
     },
     {
       "source": "tech_stack/05_simulation-evaluation/01_simulation-environment/01_simulator-overview.md",
@@ -890,16 +990,6 @@
       "order": 1,
       "status": "published",
       "description": "导航评估固定模型、场景和执行条件，衡量到达能力、安全性、运动效率和计算开销"
-    },
-    {
-      "source": "tech_stack/05_simulation-evaluation/03_sim-to-real/01_sim-to-real.md",
-      "output": "src/content/docs/simulation-evaluation/sim-to-real/sim-to-real-gap.md",
-      "slug": "simulation-evaluation/sim-to-real/sim-to-real-gap",
-      "title": "仿真到真机迁移",
-      "label": "仿真到真机迁移",
-      "order": 1,
-      "status": "published",
-      "description": "仿真到真机迁移把训练中的观测、决策和执行链映射到真实无人机"
     },
     {
       "source": "tech_stack/07_llm-base/01_language-models/01_language-model-inference.md",

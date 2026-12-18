@@ -43,7 +43,7 @@ export const DOMAINS = [
 		label: '工程工具链',
 		icon: 'desktop',
 		color: '#fbbf24',
-		blurb: '飞行软件栈、训练基础设施与版本管理：连接算法训练和机载执行。',
+		blurb: '飞行软件栈、训练基础设施、推理部署与性能分析：连接算法训练和机载执行。',
 	},
 	{
 		id: 'simulation-evaluation',
@@ -51,7 +51,7 @@ export const DOMAINS = [
 		label: '仿真与评估',
 		icon: 'document',
 		color: '#a78bfa',
-		blurb: '仿真环境与时序、导航场景、固定协议评估与真机迁移。',
+		blurb: '仿真平台与时序、导航场景、评估协议与泛化分析。',
 	},
 	{
 		id: 'real-flight',
@@ -59,7 +59,7 @@ export const DOMAINS = [
 		label: '真机飞行',
 		icon: 'rocket',
 		color: '#f87171',
-		blurb: '遥控与导航部署、四旋翼建模、参数辨识与链路延迟。',
+		blurb: 'PX4 与 Betaflight、导航部署、动力学建模、参数辨识与延迟。',
 	},
 	{
 		id: 'llm-base',

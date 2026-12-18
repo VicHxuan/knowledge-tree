@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 404" width="760" height="404" role="img" aria-labelledby="rate-title rate-desc">
+  <title id="rate-title">角速度闭环的幅频与相频响应</title>
+  <desc id="rate-desc">合成示例，采样率为 200 Hz。曲线由离散模型 y[k+1] = 0.8 y[k] + 0.2 r[k] 计算，圆点标出 1、2、4、8、12、16、24、32 Hz 的独立激励频点。两图的频率轴均为对数刻度。频率从 1 Hz 增至 32 Hz 时，幅值从 −0.08 dB 降至 −12.92 dB，相位从 −8.95° 降至 −107.37°。8 Hz 时幅值为 −3.53 dB，相位为 −55.87°。</desc>
+  <defs>
+    <circle id="rate-point" r="5" fill="#fff1e7" stroke="#ad441c" stroke-width="2.5"/>
+    <circle id="rate-focus" r="6.5" fill="#ad441c" stroke="white" stroke-width="1.8"/>
+    <g id="rate-axes">
+      <path d="M60 98V318H359 M60 318v6 M118 318v6 M176 318v6 M234 318v6 M267.928 318v6 M292 318v6 M325.928 318v6 M350 318v6" fill="none" stroke="#49616b" stroke-width="1.5"/>
+      <g fill="#49616b" font-size="16" text-anchor="middle">
+        <text x="60" y="346">1</text>
+        <text x="118" y="346">2</text>
+        <text x="176" y="346">4</text>
+        <text x="234" y="346" fill="#ad441c" font-weight="600">8</text>
+        <text x="267.928" y="346">12</text>
+        <text x="292" y="346">16</text>
+        <text x="325.928" y="346">24</text>
+        <text x="350" y="346">32</text>
+        <text x="205" y="380" font-size="17">频率 f / Hz（对数刻度）</text>
+      </g>
+    </g>
+  </defs>
+  <rect width="760" height="404" fill="white"/>
+  <g font-family="'Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="17" fill="#192e38">
+    <text x="27" y="33" font-weight="600" font-size="18">角速度闭环频响</text>
+    <text x="190" y="33" fill="#49616b">合成示例，采样率 200 Hz</text>
+    <path d="M437 27H471" stroke="#00675e" stroke-width="3.25"/>
+    <text x="482" y="33">离散模型</text>
+    <use href="#rate-point" x="605" y="27"/>
+    <text x="622" y="33">独立激励频点</text>
+    <path d="M24 51H736 M380 65V380" stroke="#cfdeda"/>
+
+    <!-- x = 60 + 58 log₂(f/Hz). Cubic Hermite segments meet at each excitation frequency. -->
+    <g id="rate-magnitude">
+      <text x="205" y="82" text-anchor="middle" font-size="20" font-weight="600">幅值 / dB</text>
+      <path d="M60 108H350 M60 150H350 M60 192H350 M60 234H350 M60 276H350" stroke="#cfdeda"/>
+      <use href="#rate-axes"/>
+      <g text-anchor="end" fill="#49616b" font-size="16">
+        <text x="49" y="114">0</text>
+        <text x="49" y="156">−3</text>
+        <text x="49" y="198">−6</text>
+        <text x="49" y="240">−9</text>
+        <text x="49" y="282">−12</text>
+        <text x="49" y="324">−15</text>
+      </g>
+      <path d="M234 157.486V318" stroke="#ad441c" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <path fill="none" stroke="#00675e" stroke-width="3.25" d="M60 109.188
+        C69.667 109.46 79.333 109.82 89 110.354
+        C98.667 110.887 108.333 111.592 118 112.619
+        C127.667 113.646 137.333 114.996 147 116.909
+        C156.667 118.823 166.333 121.305 176 124.669
+        C185.667 128.033 195.333 132.291 205 137.706
+        C214.667 143.121 224.333 149.704 234 157.486
+        C243.667 165.267 253.333 174.243 263 184.172
+        C264.643 185.859 266.285 187.573 267.928 189.313
+        C275.952 197.81 283.976 206.914 292 216.409
+        C301.667 227.848 311.333 239.853 321 252.045
+        C322.643 254.117 324.285 256.195 325.928 258.276
+        C333.952 268.441 341.976 278.696 350 288.813"/>
+      <use href="#rate-point" x="60" y="109.188"/>
+      <use href="#rate-point" x="118" y="112.619"/>
+      <use href="#rate-point" x="176" y="124.669"/>
+      <use href="#rate-focus" x="234" y="157.486"/>
+      <use href="#rate-point" x="267.928" y="189.313"/>
+      <use href="#rate-point" x="292" y="216.409"/>
+      <use href="#rate-point" x="325.928" y="258.276"/>
+      <use href="#rate-point" x="350" y="288.813"/>
+      <path d="M203 178L226 163" stroke="#ad441c" stroke-width="1.5"/>
+      <text x="195" y="183" text-anchor="end" fill="#ad441c" font-size="18" font-weight="600">−3.53 dB</text>
+    </g>
+
+    <g id="rate-phase" transform="translate(380 0)">
+      <text x="205" y="82" text-anchor="middle" font-size="20" font-weight="600">相位 / °</text>
+      <path d="M60 108H350 M60 160.5H350 M60 213H350 M60 265.5H350" stroke="#cfdeda"/>
+      <use href="#rate-axes"/>
+      <g text-anchor="end" fill="#49616b" font-size="16">
+        <text x="49" y="114">0</text>
+        <text x="49" y="166.5">−30</text>
+        <text x="49" y="219">−60</text>
+        <text x="49" y="271.5">−90</text>
+        <text x="49" y="324">−120</text>
+      </g>
+      <path d="M234 205.768V318" stroke="#ad441c" stroke-width="1.5" stroke-dasharray="4 4"/>
+      <path fill="none" stroke="#00675e" stroke-width="3.25" d="M60 123.658
+        C69.667 125.446 79.333 127.531 89 130.016
+        C98.667 132.501 108.333 135.388 118 138.787
+        C127.667 142.187 137.333 146.103 147 150.618
+        C156.667 155.133 166.333 160.252 176 165.96
+        C185.667 171.667 195.333 177.964 205 184.676
+        C214.667 191.388 224.333 198.507 234 205.768
+        C243.667 213.028 253.333 220.419 263 227.771
+        C264.643 229.02 266.285 230.269 267.928 231.516
+        C275.952 237.611 283.976 243.676 292 249.749
+        C301.667 257.066 311.333 264.392 321 271.976
+        C322.643 273.265 324.285 274.561 325.928 275.867
+        C333.952 282.247 341.976 288.848 350 295.904"/>
+      <use href="#rate-point" x="60" y="123.658"/>
+      <use href="#rate-point" x="118" y="138.787"/>
+      <use href="#rate-point" x="176" y="165.96"/>
+      <use href="#rate-focus" x="234" y="205.768"/>
+      <use href="#rate-point" x="267.928" y="231.516"/>
+      <use href="#rate-point" x="292" y="249.749"/>
+      <use href="#rate-point" x="325.928" y="275.867"/>
+      <use href="#rate-point" x="350" y="295.904"/>
+      <path d="M203 232L226 213" stroke="#ad441c" stroke-width="1.5"/>
+      <text x="195" y="238" text-anchor="end" fill="#ad441c" font-size="18" font-weight="600">−55.87°</text>
+    </g>
+  </g>
+</svg>

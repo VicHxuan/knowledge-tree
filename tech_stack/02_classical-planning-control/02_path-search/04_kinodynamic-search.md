@@ -2,31 +2,31 @@
 
 ## 1. 概述
 
-动力学约束搜索将速度等运动状态纳入搜索节点，以满足运动方程的基元连接节点，从前端生成可作为优化初值的时间轨迹。
+在同一个格子里，静止和以 2 米每秒冲向墙面意味着不同的可选动作。若沿直线制动，最大减速度为 $1\,\mathrm{m/s^2}$，后者至少需要 2 米才能停住。动力学约束搜索把速度纳入节点，用一段可积分的运动连接相邻状态。
 
 ## 2. 基础与定义
 
 ### 2.1 状态与运动基元
 
-取双积分器 $x=(p,v)$、输入 $u=a$。常值加速度持续 $\tau$ 后：
+取位置和速度为状态 $x=(p,v)$，初值来自状态估计，输入 $u$ 为候选加速度。由 $\dot v=u$ 先得 $v(t)=v+ut$，再对 $\dot p=v(t)$ 积分。常值输入持续 $\tau$ 的运动称为一个基元，末态为
 
 $$
 p'=p+v\tau+\tfrac12u\tau^2,\qquad v'=v+u\tau.
 $$
 
-基元需检查输入范围、状态范围和整段碰撞。
+例如令 $p=0,v=2,u=-1$，按米、秒计。第一秒结束时到达 $(1.5,1)$，再制动一秒才到达 $(2,0)$。基元需检查输入范围、状态范围和整段碰撞。
 
 ## 3. 核心原理
 
 ### 3.1 搜索目标
 
-常用代价为
+飞得慢可以减小加速度消耗，但会增加总时长 $T$。用 $\rho>0$ 给每秒耗时定价，可比较不同长度的基元序列。
 
 $$
 J=\int_0^T\|u(t)\|^2dt+\rho T.
 $$
 
-基元代价由控制消耗和时长组成。节点键可由位置、速度及时间离散化得到；离散分辨率决定搜索分支和状态合并误差。
+常值基元代价为 $(\|u\|^2+\rho)\tau$。上例取 $\rho=1$，两段各花费 2，累计代价为 4，可作为 [A*](01_heuristic-search.md#kt-section-3) 的 $g$。节点键可由位置、速度及时间离散化得到。离散分辨率决定搜索分支和状态合并误差。
 
 ### 3.2 启发式与连接
 
@@ -41,7 +41,9 @@ $$
 W(T)=\int_0^T e^{A(T-t)}BB^\top e^{A^\top(T-t)}dt.
 $$
 
-可控且 $W$ 可逆时，最小控制能量为 $e^\top W^{-1}e$。若进一步对 $T$ 求最小值并加入 $\rho T$，可构造放松问题的时间—能量下界。
+令 $L(t)=e^{A(T-t)}B$。由线性系统解得 $e=\int_0^TL(t)u(t)\,dt$，且 $W=\int_0^TLL^\top dt$。当 $W$ 可逆时，$u_*(t)=L(t)^\top W^{-1}e$ 满足终点约束。任意其他可行输入之差 $w=u-u_*$ 满足 $\int_0^TLw\,dt=0$，故交叉项 $\int_0^Tu_*^\top w\,dt=0$。总能量为 $e^\top W^{-1}e+\int_0^T\|w\|^2dt$，第一项就是最小能量。
+
+在上例中固定 $T=2$ 秒，末速度变化为 $-2$，平均加速度必须为 $-1$。常值制动恰好达到目标位置，且由均方不小于平均值的平方，能量至少为 $2\times1^2=2$。加时间项得到 4。允许自由选择到达时刻时，还要对 $e^\top W(T)^{-1}e+\rho T$ 在所有允许时长上取下确界，才可把结果用作时间与能量总代价的下界。
 
 </details>
 
@@ -53,7 +55,7 @@ $$
 
 ### 4.1 验证流程
 
-积分基元 → 检查末端状态 → 检查全段约束 → 与启发式下界比较 → 回溯轨迹 → 作为后端优化初值。
+从队列取最小键节点，枚举加速度和时长，积分后剔除越界或碰撞基元。按累计代价与剩余代价下界更新队列，满足终点条件后沿父边回溯。把各段边界状态和时长交给 [Fast-Planner](../03_trajectory-optimization/07_fast-planner.md) 等后端时，应重新检查平滑后的路径与速度峰值。
 
 ## 5. 分析与总结
 
@@ -61,6 +63,6 @@ $$
 
 ## 6. 关联与参考
 
-[LaValle：Planning Algorithms](https://lavalle.pl/planning/)、[Fast-Planner](https://github.com/HKUST-Aerial-Robotics/Fast-Planner)。
+[LaValle · Planning Algorithms](https://lavalle.pl/planning/)、[Fast-Planner](https://github.com/HKUST-Aerial-Robotics/Fast-Planner)。
 
-关联：[最优控制](../../01_math-physic-base/05_optimal-control-foundations/01_optimal-control-formulation.md)。
+延伸阅读见[最优控制](../../01_math-physic-base/05_optimal-control-foundations/01_optimal-control-formulation.md)。

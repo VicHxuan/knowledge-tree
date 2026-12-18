@@ -1,6 +1,6 @@
 ---
 title: "Model-Based RL"
-description: "模型生成经验、在线规划与模型内策略学习；从 Dyna 到 SuperMimic"
+description: "模型生成经验、在线规划与模型内策略学习"
 sidebar:
   order: 3
 ---
@@ -9,19 +9,17 @@ import TopicIndex from '../../../../../components/TopicIndex.astro';
 
 ## 板块定位
 
-以模型在决策中的用途组织基于模型的强化学习。先明确状态表示和模型来源，再追踪模型如何影响目标、训练数据与策略梯度。无人机主线侧重连续控制、短时域规划和可微动力学。
+基于模型的强化学习预测动作的后果，再利用预测改善决策。
 
 ## 阅读主线
 
-从 [Model-Based RL 基础](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/model-based-rl-foundations/) 开始，按需求选择路线：
+从环境记录和模型预测的区别入手。[Model-Based RL 基础](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/model-based-rl-foundations/)
 
-| 路线 | 阅读顺序 | 核心问题 |
+| 模型的用途 | 核心问题 | 文章 |
 |---|---|---|
-| 模型生成经验 | [Dyna](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/dyna/) → [MBPO](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/mbpo/) | 模型样本如何进入价值与策略损失 |
-| 在线规划 | [PETS](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/pets/) → [TD-MPC](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/td-mpc/) | 动作序列如何由预测回报和末端价值评价 |
-| 模型内策略学习 | [可微模型与策略梯度](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/differentiable-policy-optimization/) → [SHAC](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/shac/) → [SuperMimic](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/supermimic/) | 动力学和价值导数如何更新 Actor |
-
-[Dreamer](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/dreamer/) 补充潜在世界模型与行为学习；[MuZero](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/muzero/) 补充潜在动力学与树搜索。
+| 生成经验 | 如何用预测的转移更新动作价值？ | [Dyna](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/dyna/) · [MBPO](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/mbpo/) |
+| 在线规划 | 哪个候选动作的预测回报最高？ | [PETS](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/pets/) · [TD-MPC](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/td-mpc/) · [MuZero](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/muzero/) |
+| 训练策略 | 回报对动作的导数怎样传回策略？ | [可微模型与策略梯度](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/differentiable-policy-optimization/) · [SHAC](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/shac/) · [Dreamer](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/dreamer/) · [SuperMimic](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/supermimic/) · [DiffDreamer](/knowledge-tree/learning-based-planning/rl-algorithms/model-based-rl/diffdreamer/) |
 
 ## 主题目录
 
@@ -29,4 +27,4 @@ import TopicIndex from '../../../../../components/TopicIndex.astro';
 
 ## 下一步
 
-[模型式控制学习路径](/knowledge-tree/learning-paths/model-based-control/) · [强化学习学习路径](/knowledge-tree/learning-paths/reinforcement-learning/) · [学习式无人机导航](/knowledge-tree/learning-paths/learning-based-uav-navigation/) · [返回上级板块](/knowledge-tree/learning-based-planning/rl-algorithms/)
+[世界模型训练与验证](/knowledge-tree/learning-based-planning/engineering-practice/world-model-training/) · [模型式控制学习路径](/knowledge-tree/learning-paths/model-based-control/) · [强化学习学习路径](/knowledge-tree/learning-paths/reinforcement-learning/) · [返回上级板块](/knowledge-tree/learning-based-planning/rl-algorithms/)

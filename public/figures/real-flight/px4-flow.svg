@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 686" width="760" height="686" role="img" aria-labelledby="px4-flow-title px4-flow-desc">
+  <title id="px4-flow-title">PX4 v1.16 多旋翼的分层指令与反馈</title>
+  <desc id="px4-flow-desc">手动定点、自动任务或外部轨迹提供轨迹设定值。位置与速度控制产生加速度需求，推力方向和航向决定目标姿态。自稳模式或外部姿态指令可直接从姿态层接入。姿态环给出角速度目标，推力另行传递。Acro 模式或外部 CTBR 指令从角速度与推力层接入。角速度环计算力矩，控制分配器依据归一化的力矩和推力需求生成电机指令，经电机映射和输出驱动送往电调。传感器和状态估计向各控制环提供反馈。</desc>
+  <defs>
+    <marker id="px4-flow-ink" viewBox="0 0 10 9" refX="9" refY="4.5" markerWidth="10" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 4.5 0 9Z" fill="#192e38"/></marker>
+    <marker id="px4-flow-teal" viewBox="0 0 10 9" refX="9" refY="4.5" markerWidth="10" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 4.5 0 9Z" fill="#00675e"/></marker>
+    <marker id="px4-flow-rust" viewBox="0 0 10 9" refX="9" refY="4.5" markerWidth="10" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 4.5 0 9Z" fill="#ad441c"/></marker>
+  </defs>
+  <rect width="760" height="686" fill="white"/>
+  <g font-family="'Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="18" fill="#192e38" text-anchor="middle">
+    <g font-weight="600" font-size="20">
+      <text x="109" y="31" fill="#00675e">典型指令来源</text>
+      <text x="359" y="31">多旋翼级联控制</text>
+      <text x="620" y="31" fill="#ad441c">状态反馈</text>
+    </g>
+    <g fill="#edf5f2" stroke="#00675e" stroke-width="1.5">
+      <rect x="232" y="55" width="254" height="44"/>
+      <rect x="232" y="276" width="254" height="44"/>
+      <rect x="232" y="414" width="254" height="44"/>
+    </g>
+    <g fill="white" stroke="#192e38" stroke-width="1.5">
+      <rect x="232" y="124" width="254" height="44"/>
+      <rect x="232" y="193" width="254" height="58"/>
+      <rect x="304" y="345" width="182" height="44"/>
+      <rect x="304" y="483" width="182" height="44"/>
+      <rect x="232" y="552" width="254" height="46" fill="#f7faf9"/>
+      <rect x="22" y="552" width="158" height="46"/>
+      <rect x="22" y="619" width="158" height="48"/>
+      <rect x="221" y="619" width="126" height="48"/>
+      <rect x="388" y="619" width="114" height="48"/>
+      <rect x="543" y="619" width="194" height="48"/>
+      <rect x="543" y="552" width="194" height="46" fill="#fff6f0" stroke="#ad441c"/>
+    </g>
+    <g fill="none" stroke-width="2">
+      <g stroke="#192e38" marker-end="url(#px4-flow-ink)">
+        <path d="M359 99V121"/>
+        <path d="M359 168V190"/>
+        <path d="M359 251V273"/>
+        <path d="M395 320V342"/>
+        <path d="M395 389V411"/>
+        <path d="M395 458V480"/>
+        <path d="M395 527V549"/>
+        <path d="M232 575H183"/>
+        <path d="M101 598V616"/>
+        <path d="M180 643H218"/>
+        <path d="M347 643H385"/>
+        <path d="M502 643H540"/>
+      </g>
+      <g stroke="#00675e" marker-end="url(#px4-flow-teal)">
+        <path d="M183 77H229"/>
+        <path d="M183 298H229"/>
+        <path d="M183 436H229"/>
+        <path d="M246 320V411"/>
+        <path d="M246 458V549"/>
+      </g>
+      <g stroke="#ad441c">
+        <path d="M722 552V146"/>
+        <g marker-end="url(#px4-flow-rust)">
+          <path d="M640 619V601"/>
+          <path d="M723 146H489"/>
+          <path d="M722 367H489"/>
+          <path d="M722 505H489"/>
+        </g>
+      </g>
+    </g>
+    <g fill="#ad441c">
+      <circle cx="722" cy="367" r="3.5"/>
+      <circle cx="722" cy="505" r="3.5"/>
+      <text x="604" y="134">位置、速度估计</text>
+      <text x="604" y="355">姿态估计</text>
+      <text x="604" y="493">角速度、角加速度</text>
+      <text x="604" y="528" font-size="16">陀螺仪滤波与求导</text>
+      <text x="640" y="582" font-weight="600">传感器与状态估计</text>
+    </g>
+    <g fill="#00675e">
+      <text x="99" y="70">手动定点、自动任务</text>
+      <text x="99" y="97">或外部轨迹</text>
+      <text x="99" y="291">自稳模式</text>
+      <text x="99" y="318">或外部姿态指令</text>
+      <text x="99" y="429">Acro 模式</text>
+      <text x="99" y="456">或外部 CTBR 指令</text>
+      <text x="274" y="373" font-size="16">推力</text>
+      <text x="274" y="511" font-size="16">推力</text>
+      <g font-weight="600">
+        <text x="359" y="84">轨迹设定值</text>
+        <text x="359" y="305">姿态与推力设定值</text>
+        <text x="359" y="443">角速度与推力设定值</text>
+      </g>
+    </g>
+    <text x="359" y="153" font-weight="600">位置 P → 速度 PID</text>
+    <text x="359" y="215">加速度 → 推力矢量</text>
+    <text x="359" y="242">推力方向与航向 → 姿态</text>
+    <text x="395" y="374" font-weight="600">姿态控制</text>
+    <text x="395" y="512" font-weight="600">角速度 PID 与前馈</text>
+    <text x="359" y="582">归一化力矩与推力需求</text>
+    <text x="101" y="582" font-weight="600">控制分配</text>
+    <text x="101" y="650">各电机指令</text>
+    <text x="284" y="650">映射与驱动</text>
+    <text x="445" y="650">电调 ESC</text>
+    <text x="640" y="650">电机与机体运动</text>
+  </g>
+</svg>

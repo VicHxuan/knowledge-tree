@@ -9,7 +9,7 @@ import LearningPathStepper from '../../../components/LearningPathStepper.astro';
 
 ## 学习目标
 
-串起「轨迹表示 → 轨迹生成与优化 → 跟踪控制 → 飞控执行」：知道每一层输入输出是什么，以及规划得到的轨迹怎样转化为可执行的控制量。
+给定起点、终点和飞行时间，先求出一条连续轨迹，再从其中一个时刻取出位置、速度与加速度，追踪它们如何变成姿态、角速度和电机指令。
 
 ## 开始之前
 
@@ -23,13 +23,13 @@ import LearningPathStepper from '../../../components/LearningPathStepper.astro';
 	pathId="classical-trajectory-planning"
 	legacyStepIds={['optimization-theory', 'trajectory-representation', 'minimum-snap', 'section-trajectory-optimization', 'section-tracking-control', 'px4-controller', 'work-pipeline']}
 	steps={[
-		{ id: 'optimization-theory', slug: 'mathematics/calculus-optimization/optimization-theory', note: '数学底座' },
-		{ id: 'trajectory-representation', slug: 'classical-planning-control/trajectory-optimization/trajectory-representation-parameterization', note: '先理解轨迹如何被数学表示与参数化' },
-		{ id: 'minimum-snap', slug: 'classical-planning-control/trajectory-optimization/differential-flatness-minimum-snap', note: '微分平坦与 Minimum Snap：轨迹生成的基本范式' },
+		{ id: 'optimization-theory', slug: 'mathematics/calculus-optimization/optimization-theory', note: '从一次轨迹优化中找出决策变量、代价与约束' },
+		{ id: 'trajectory-representation', slug: 'classical-planning-control/trajectory-optimization/trajectory-representation-parameterization', note: '用边界条件求出一段多项式的系数' },
+		{ id: 'minimum-snap', slug: 'classical-planning-control/trajectory-optimization/differential-flatness-minimum-snap', note: '从位置导数恢复推力方向，说明平滑代价约束了什么' },
 		{ id: 'section-trajectory-optimization', title: '轨迹优化板块', href: '/knowledge-tree/classical-planning-control/trajectory-optimization/', note: '安全飞行走廊、贝塞尔 / B 样条 / MINCO、Fast-Planner、EGO-Planner、GCOPTER' },
 		{ id: 'section-tracking-control', title: '跟踪控制板块', href: '/knowledge-tree/classical-planning-control/tracking-control/', note: 'PID、LQR、MPC 与 PX4 控制器如何跟踪并执行期望轨迹' },
 		{ id: 'px4-controller', slug: 'classical-planning-control/tracking-control/px4-controller-attitude-rate', note: '姿态误差、角速度反馈与控制分配的仿真实现' },
-		{ id: 'work-pipeline', slug: 'learning-based-planning/learning-based-trajectory-planning/learning-based-planning-overview', note: '应用视角：轨迹优化如何连接学习式规划与执行' },
+		{ id: 'work-pipeline', slug: 'learning-based-planning/learning-based-trajectory-planning/learning-based-planning-overview', note: '核对规划器输出的时间原点与控制器读取进度' },
 	]}
 />
 
@@ -43,3 +43,4 @@ import LearningPathStepper from '../../../components/LearningPathStepper.astro';
 
 - **感知侧**：[卡尔曼滤波](/knowledge-tree/classical-planning-control/perception-slam/kalman-filters/)——跟踪控制的状态估计基础。
 - **MINCO 参数化**：[系数映射与隐式梯度](/knowledge-tree/classical-planning-control/trajectory-optimization/minco-parameterization/)，再进入 [GCOPTER](/knowledge-tree/classical-planning-control/trajectory-optimization/gcopter-minco/)。
+- 传感器观测从[激光雷达与深度图表示](/knowledge-tree/classical-planning-control/perception-slam/lidar-and-depth-projection/)入手，轨迹优化可用 [MINCO 两段算例](/knowledge-tree/projects/minco-planning-pipeline/)核对梯度。

@@ -49,6 +49,8 @@ npm test             # 维护脚本与学习进度回归
 npm run test:browser # 构建后验收折叠、深链接和学习路径
 ```
 
+启动开发服务后可打开[本地审阅清单](http://127.0.0.1:4321/knowledge-tree/review/)，勾选章节并按 Ctrl+S 保存到本机的 `REVIEW.md`。详见[审阅操作](CONTRIBUTING.md#本地审阅清单)。
+
 推送到 `main` 分支后，GitHub Actions 会先跑校验再构建发布。
 
 ## 阅读与内容架构

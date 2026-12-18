@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="444" viewBox="0 0 760 444" role="img" aria-labelledby="id-title id-description">
+  <title id="id-title">滚转响应的参数估计与独立验证</title>
+  <desc id="id-description">将装机测量、台架记录和飞行日志统一单位和时钟，按完整试验分组。拟合集用于估计惯量、力臂、推力斜率与电机响应。用选模集比较候选模型，固定参数后才在预留航次上对比预测与实测角速度。</desc>
+  <defs>
+    <marker id="id-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L10 5 0 10Z" fill="#49616b"/>
+    </marker>
+    <marker id="id-forward" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0L10 5 0 10Z" fill="#00675e"/>
+    </marker>
+  </defs>
+  <rect width="760" height="444" fill="white"/>
+  <g font-family="'Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="18" fill="#192e38">
+    <rect x="16" y="14" width="728" height="52" rx="5" fill="#eef3f3"/>
+    <text x="34" y="48" font-size="21" font-weight="600">测量数据</text>
+    <text x="148" y="47">装机尺寸、台架读数、飞行日志</text>
+    <path d="M440 40H480" stroke="#49616b" stroke-width="2" marker-end="url(#id-arrow)"/>
+    <text x="498" y="47" font-weight="600">对齐时钟，按完整试验分组</text>
+
+    <g fill="none" stroke="#49616b" stroke-width="2">
+      <path d="M36 66V388H66" marker-end="url(#id-arrow)"/>
+      <path d="M36 133H66" marker-end="url(#id-arrow)"/>
+      <path d="M36 260H66" marker-end="url(#id-arrow)"/>
+      <path d="M236 133H286" marker-end="url(#id-arrow)"/>
+      <path d="M236 260H286" marker-end="url(#id-arrow)"/>
+      <path d="M236 388H286" marker-end="url(#id-arrow)"/>
+    </g>
+    <g fill="#49616b">
+      <circle cx="36" cy="133" r="4"/>
+      <circle cx="36" cy="260" r="4"/>
+      <circle cx="36" cy="388" r="4"/>
+    </g>
+    <g text-anchor="middle">
+      <g font-size="21" font-weight="600">
+        <text x="150" y="126">拟合试验</text>
+        <text x="150" y="253">选模试验</text>
+        <text x="150" y="381" fill="#ad441c">预留航次</text>
+      </g>
+      <g fill="#49616b">
+        <text x="150" y="154">称重、测力、测速</text>
+        <text x="150" y="281">另一组输入与响应</text>
+        <text x="150" y="409">整段指令和初值</text>
+      </g>
+    </g>
+
+    <g stroke-width="1.5">
+      <rect x="294" y="91" width="450" height="84" rx="5" fill="#f2f8f6" stroke="#87b8ae"/>
+      <rect x="294" y="218" width="450" height="84" rx="5" fill="#f2f8f6" stroke="#87b8ae"/>
+      <rect x="294" y="346" width="450" height="84" rx="5" fill="#fff6f0" stroke="#cf906b"/>
+    </g>
+    <g font-size="21" font-weight="600" fill="#00675e">
+      <text x="318" y="125">分层估计参数</text>
+      <text x="318" y="252">比较候选模型</text>
+      <text x="318" y="380" fill="#ad441c">独立验证</text>
+    </g>
+    <text x="318" y="155">求力臂、惯量、推力斜率和升降时间常数</text>
+    <text x="318" y="282">对比不同延迟和阶次下的滚转响应</text>
+    <text x="318" y="410">回放指令，逐航次比较预测与实测角速度</text>
+    <g stroke="#00675e" stroke-width="2.5" marker-end="url(#id-forward)">
+      <path d="M518 176V214"/>
+      <path d="M518 303V342"/>
+    </g>
+    <g fill="#00675e">
+      <text x="536" y="203">候选参数</text>
+      <text x="536" y="330">固定模型和参数</text>
+    </g>
+  </g>
+</svg>

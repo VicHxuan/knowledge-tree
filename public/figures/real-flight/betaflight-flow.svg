@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" role="img" aria-labelledby="bf-flow-title bf-flow-desc">
+  <title id="bf-flow-title">Betaflight 4.5.2 的 Acro 模式控制流程</title>
+  <desc id="bf-flow-desc">接收机的三轴通道经过死区处理、Rates 映射与平滑，得到角速度设定值。角速度 PID 使用陀螺仪滤波反馈，控制输出与前馈相加。油门通道另经曲线与平滑处理，在混控器中与三轴控制量合成。混控器按 Airmode 状态调整输出并限幅，驱动将各电机指令发给电调。电机带动桨叶改变机体运动，陀螺仪测得新的角速度。</desc>
+  <defs>
+    <marker id="bf-flow-ink" viewBox="0 0 10 9" refX="9" refY="4.5" markerWidth="10" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 4.5 0 9Z" fill="#192e38"/></marker>
+    <marker id="bf-flow-teal" viewBox="0 0 10 9" refX="9" refY="4.5" markerWidth="10" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 4.5 0 9Z" fill="#00675e"/></marker>
+    <marker id="bf-flow-rust" viewBox="0 0 10 9" refX="9" refY="4.5" markerWidth="10" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 4.5 0 9Z" fill="#ad441c"/></marker>
+  </defs>
+  <rect width="760" height="400" fill="white"/>
+  <g font-family="'Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="18" fill="#192e38" text-anchor="middle">
+    <g fill="white" stroke="#192e38" stroke-width="1.5">
+      <rect x="20" y="34" width="130" height="68"/>
+      <rect x="218" y="34" width="152" height="68"/>
+      <rect x="502" y="34" width="236" height="68" fill="#fff6f0" stroke="#ad441c"/>
+      <rect x="20" y="172" width="130" height="68" fill="#edf5f2" stroke="#00675e"/>
+      <rect x="218" y="172" width="152" height="68" fill="#edf5f2"/>
+      <rect x="582" y="172" width="156" height="68" fill="#fff6f0" stroke="#ad441c"/>
+      <rect x="20" y="310" width="130" height="68"/>
+      <rect x="296" y="310" width="130" height="68"/>
+      <rect x="582" y="310" width="156" height="68"/>
+    </g>
+    <g fill="none" stroke-width="2">
+      <g stroke="#192e38" marker-end="url(#bf-flow-ink)">
+        <path d="M150 68H215"/>
+        <path d="M370 68H499"/>
+        <path d="M294 240V276H85V307"/>
+        <path d="M150 344H293"/>
+        <path d="M426 344H579"/>
+      </g>
+      <g stroke="#00675e" marker-end="url(#bf-flow-teal)">
+        <path d="M85 102V169"/>
+        <path d="M150 206H215"/>
+      </g>
+      <g stroke="#ad441c" marker-end="url(#bf-flow-rust)">
+        <path d="M528 102V206H373"/>
+        <path d="M660 310V243"/>
+        <path d="M660 172V105"/>
+      </g>
+    </g>
+    <text x="85" y="62" font-weight="600">RC 接收</text>
+    <text x="85" y="88">通道映射</text>
+    <text x="183" y="54" font-size="16">三轴</text>
+    <text x="294" y="62">死区处理</text>
+    <text x="294" y="88">Rates 与平滑</text>
+    <text x="436" y="54" font-size="17">角速度设定值</text>
+    <g fill="#ad441c">
+      <text x="620" y="75" font-size="20" font-weight="600">角速度 PID ＋ 前馈</text>
+      <text x="449" y="192" font-size="17">三轴控制量</text>
+      <text x="660" y="200" font-weight="600">陀螺仪</text>
+      <text x="660" y="226">采样与滤波</text>
+      <text x="649" y="143" text-anchor="end" font-size="17">角速度反馈</text>
+    </g>
+    <g fill="#00675e">
+      <text x="97" y="143" text-anchor="start" font-size="17">油门</text>
+      <text x="85" y="200" font-weight="600">油门曲线</text>
+      <text x="85" y="226">与平滑</text>
+    </g>
+    <text x="294" y="200" font-weight="600">混控与限幅</text>
+    <text x="294" y="226" font-size="17">按 Airmode 调整</text>
+    <text x="189" y="267" font-size="17">各电机指令</text>
+    <text x="85" y="351" font-weight="600">输出驱动</text>
+    <text x="222" y="330" font-size="17">DShot 等协议</text>
+    <text x="361" y="351" font-weight="600">电调 ESC</text>
+    <text x="504" y="330" font-size="17">驱动电机</text>
+    <text x="660" y="338">电机与桨叶</text>
+    <text x="660" y="364" font-weight="600">机体运动</text>
+  </g>
+</svg>

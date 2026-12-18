@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 488" width="760" height="488" role="img" aria-labelledby="title desc">
+  <title id="title">总推力与机体角速度的两种接入路径</title>
+  <desc id="desc">同一右滚转目标为每秒一弧度。PX4 直接接收机体角速度与归一化推力。Betaflight 通过 Acro 遥控通道接入时，需由角速度和推力反求四路通道，解码后得到目标与公共油门。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10Z" fill="#192e38"/></marker>
+  </defs>
+  <rect width="760" height="488" fill="white"/>
+  <g font-family="'Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="18" text-anchor="middle" fill="#192e38">
+    <rect x="122" y="12" width="516" height="50" fill="#edf5f2" stroke="#00675e" stroke-width="1.5"/>
+    <text x="380" y="44" font-size="20" font-weight="600">期望总推力与角速度 · 向右滚转 1 rad/s</text>
+    <g stroke="#192e38" stroke-width="1.8" fill="none" marker-end="url(#arrow)">
+      <path d="M380 62V81H194V102"/>
+      <path d="M380 81H566V102"/>
+      <path d="M194 210V245"/>
+      <path d="M566 210V245"/>
+      <path d="M194 357V399"/>
+      <path d="M566 357V399"/>
+    </g>
+    <g fill="white" stroke="#192e38" stroke-width="1.4">
+      <rect x="22" y="107" width="344" height="103"/>
+      <rect x="394" y="107" width="344" height="103"/>
+    </g>
+    <g font-weight="600" font-size="20">
+      <text x="194" y="137">PX4 · Offboard 角速度</text>
+      <text x="566" y="137">Betaflight · Acro 遥控</text>
+    </g>
+    <text x="194" y="169">机体系轴向变换</text>
+    <text x="194" y="194">标定归一化推力</text>
+    <text x="566" y="169">角速度换算为度每秒</text>
+    <text x="566" y="194">反求杆量与油门通道</text>
+    <g fill="#edf5f2" stroke="#00675e" stroke-width="1.5">
+      <rect x="22" y="249" width="344" height="108"/>
+      <rect x="394" y="249" width="344" height="108"/>
+    </g>
+    <g font-size="20" font-weight="600" fill="#00675e">
+      <text x="194" y="280">角速度与推力设定值</text>
+      <text x="566" y="280">遥控通道值</text>
+    </g>
+    <text x="194" y="312">滚转目标为 +1 rad/s</text>
+    <text x="194" y="339">推力沿机体负 z 轴</text>
+    <text x="566" y="312">解码得到约 +57.3°/s</text>
+    <text x="566" y="339">油门曲线给出公共油门</text>
+    <g fill="#f7faf9" stroke="#192e38" stroke-width="1.4">
+      <rect x="22" y="403" width="344" height="64"/>
+      <rect x="394" y="403" width="344" height="64"/>
+    </g>
+    <text x="194" y="442">角速度控制 → 控制分配</text>
+    <text x="566" y="442">角速度控制 → 电机混控</text>
+  </g>
+</svg>

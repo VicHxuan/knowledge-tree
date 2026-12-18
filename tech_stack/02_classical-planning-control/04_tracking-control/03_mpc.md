@@ -2,96 +2,203 @@
 
 ## 1. 概述
 
-MPC 在每个控制时刻求解有限时域优化，仅执行首个控制动作，再利用新状态滚动求解。预测模型连接未来动作与状态，约束和参考目标直接进入同一个优化问题。
+一个物体沿直线运动，控制器可以调节加速度。为了让它到达目标位置时恰好停下，当前应给多大的加速度？模型预测控制把这个选择放到未来一段时间内考虑。每个控制时刻，控制器从当前状态出发，用动力学预测一组候选输入产生的运动，在物理约束内选出跟踪代价最小的输入序列，执行其中的第一步。下一拍读入新的状态，再向前预测同样的步数。
 
 ## 2. 基础与定义
 
 ### 2.1 预测模型
 
-线性离散系统为 $x_{k+1}=Ax_k+Bu_k$。在当前状态 $x_0$ 下优化 $N$ 个控制量，预测状态为 $x_1,\ldots,x_N$。
+令 $p$ 为位置，$v$ 为速度，$u$ 为加速度。在采样周期 $T_s$ 内保持输入恒定，由 $\dot p=v,\ \dot v=u$ 得到
+
+$$
+p_{k+1}=p_k+T_s v_k+\tfrac12 T_s^2 u_k,\qquad
+v_{k+1}=v_k+T_s u_k.
+$$
+
+取 $x=[p,v]^\top$，上式可写成 $x_{k+1}=A_d x_k+B_d u_k$。$A_d$ 给出已有状态经过一个周期后的贡献，$B_d$ 给出这一拍输入的贡献。一般线性系统的推导见[连续模型与采样模型](02_lqr.md#sampled-dynamics)。
+
+在实际时刻 $k$，记 $x_{i\mid k}$ 为从这一拍向前预测 $i$ 步的状态。以 $x_{0\mid k}=\hat x_k$ 为起点，未来 $N$ 步使用同一离散模型。
+
+| 量 | 在本轮求解中的来源与作用 |
+| --- | --- |
+| 已知量 | 测量或状态估计给出 $\hat x_k$。任务给出未来的参考状态和参考输入。控制器还记录上一拍实际下发的输入 $u_{k-1}$。 |
+| 决策量 | $u_{0\mid k},\ldots,u_{N-1\mid k}$ 是待选的 $N$ 个输入，按时间堆叠为 $U$。 |
+| 预测量 | $x_{1\mid k},\ldots,x_{N\mid k}$ 是给定 $U$ 后逐步算出的状态，按相同顺序堆叠为 $X$。 |
 
 ### 2.2 优化目标
 
-调节问题的目标为
+在同一轮预测内简记 $x_i=x_{i\mid k}$、$u_i=u_{i\mid k}$。要比较两组候选输入，先计算每一步的状态误差 $e_i=x_i-x_i^{\rm ref}$ 和输入偏差 $d_i=u_i-u_i^{\rm ref}$。若希望相邻两拍的命令平滑，再计入变化量 $\Delta u_i=u_i-u_{i-1}$。第一项 $\Delta u_0=u_{0\mid k}-u_{k-1}$ 因而与已经下发的命令相接。
+
+令 $\|z\|_W^2=z^\top Wz$，有限时域的跟踪代价为
 
 $$
-J=\sum_{i=0}^{N-1}(x_i^\top Qx_i+u_i^\top Ru_i)+x_N^\top P_fx_N.
+J(U)=\sum_{i=0}^{N-1}
+\bigl(\|e_i\|_Q^2+\|d_i\|_R^2+\|\Delta u_i\|_S^2\bigr)
++\|e_N\|_{P_f}^2.
 $$
 
-跟踪问题使用状态与控制相对参考的偏差，并可加入控制增量代价。
+$Q$ 衡量沿途的跟踪误差，$P_f$ 衡量预测终点的误差，$R$ 和 $S$ 分别衡量输入偏差与输入变化。各权重取对称矩阵，$Q,S,P_f\succeq0$，$R\succ0$。例如位置和速度参考取定点 $(1,0)$、输入参考取零，就要求物体接近目标并停下。令 $S=0$ 即可只考虑跟踪与控制用量。
 
 ## 3. 核心原理
 
 ### 3.1 预测矩阵
 
-堆叠 $X=[x_1;\ldots;x_N]$、$U=[u_0;\ldots;u_{N-1}]$，得到
+将 $x_{i+1}=A_d x_i+B_d u_i$ 连续代入 $N$ 次，得到整段预测
 
 $$
-X=Mx_0+CU,\qquad M_i=A^i,\quad
-C_{ij}=\begin{cases}A^{i-1-j}B,&j<i,\\0,&j\ge i,\end{cases}
+X=\Phi\hat x_k+\Gamma U.
 $$
 
-其中 $i=1,\ldots,N$、$j=0,\ldots,N-1$。
+$\Phi\hat x_k$ 是从当前状态出发、未来输入全为零时的轨迹。$\Gamma$ 的第 $j$ 个块列记录第 $j$ 个输入对后续各状态的影响。给定 $\hat x_k$ 后，改变 $U$ 就确定了整条轨迹怎样变化。
 
-### 3.2 二次规划
-
-令 $\bar Q=\operatorname{diag}(Q,\ldots,Q,P_f)$，$\bar R=\operatorname{diag}(R,\ldots,R)$，省略与 $U$ 无关的项：
-
-$$
-\min_U\frac12U^\top HU+f^\top U,
-\quad H=2(C^\top\bar QC+\bar R),\quad
-f=2C^\top\bar QMx_0.
-$$
-
-输入边界直接约束 $U$；状态边界转换为
-
-$$
-x_{\min}-Mx_0\le CU\le x_{\max}-Mx_0.
-$$
-
-这里上下界均按预测时域堆叠。
 <details class="kt-derivation" id="mpc-prediction">
 <summary>两步预测矩阵</summary>
 
-当 $N=2$，
+先算 $x_1=A_d\hat x_k+B_d u_0$，再代入 $x_2=A_d x_1+B_d u_1$。并排写出两步的系数，得到
 
 $$
 \begin{bmatrix}x_1\\x_2\end{bmatrix}
-=\begin{bmatrix}A\\A^2\end{bmatrix}x_0+
-\begin{bmatrix}B&0\\AB&B\end{bmatrix}
+=\begin{bmatrix}A_d\\A_d^2\end{bmatrix}\hat x_k+
+\begin{bmatrix}B_d&0\\ A_d B_d&B_d\end{bmatrix}
 \begin{bmatrix}u_0\\u_1\end{bmatrix}.
 $$
 
-同一输入对较远状态的作用需要经过更多次 $A$，因此预测矩阵的块顺序必须与时间下标一致。
+对一维位置模型取 $T_s=1$，四行依次对应两个预测时刻的位置和速度。
+
+$$
+\begin{bmatrix}p_1\\v_1\\p_2\\v_2\end{bmatrix}
+=
+\begin{bmatrix}1&1\\0&1\\1&2\\0&1\end{bmatrix}
+\begin{bmatrix}p_0\\v_0\end{bmatrix}
++
+\begin{bmatrix}0.5&0\\1&0\\1.5&0.5\\1&1\end{bmatrix}
+\begin{bmatrix}u_0\\u_1\end{bmatrix}.
+$$
+
+一般地，预测第 $i$ 步状态时，输入 $u_j$ 的系数为 $A_d^{\,i-1-j}B_d$，其中 $0\le j<i$。时间晚于或等于 $i$ 的输入系数为零。
 
 </details>
 
-### 3.3 递归可行性与稳定性
+### 3.2 二次规划
 
-终端代价、终端集合和局部控制律可共同建立递归可行性与稳定性。模型误差与扰动存在时，可使用约束收紧或鲁棒 MPC 保留裕量。求解状态、残差与截止时间均属于控制输出的有效性条件。
+把预测式代入跟踪代价，未来状态误差就写成了 $\Gamma U+\Phi\hat x_k-X^{\rm ref}$。这里 $X^{\rm ref}$ 按照 $X$ 的顺序堆叠。状态误差、输入偏差和输入变化都是 $U$ 的仿射函数，它们的加权平方和因此是 $U$ 的二次函数。
+
+物理限制决定哪些 $U$ 可选。加速度上限直接限制各步输入。速度上限则限制预测状态中对应的分量。将各步边界按时间堆叠，输入和状态的限制分别写为
+
+$$
+U_{\min}\le U\le U_{\max},\qquad
+X_{\min}-\Phi\hat x_k\le\Gamma U\le X_{\max}-\Phi\hat x_k.
+$$
+
+这些不等式按分量成立。将线性边界统一记为 $GU\le h_k$，即可在可行的输入序列中求解下列凸二次规划。
+
+$$
+U_k^\star=\arg\min_{GU\le h_k}
+\left(\tfrac12 U^\top H U+g_k^\top U\right).
+$$
+
+$H$ 描述各步输入对代价的共同影响。固定模型、权重和步数后，$H$ 可预计算。每拍的状态、参考和上一拍输入决定线性项 $g_k$，当前状态还会改变状态约束的右端 $h_k$。
+
+<details class="kt-derivation" id="mpc-tracking-qp">
+<summary>跟踪代价的矩阵形式</summary>
+
+预测状态从 $x_1$ 排到 $x_N$，取 $\bar Q=\operatorname{diag}(Q,\ldots,Q,P_f)$，其中 $Q$ 出现 $N-1$ 次。初始误差 $e_0$ 已知，其代价对本轮所有候选输入相同。将 $R$、$S$ 各重复 $N$ 次分别组成块对角矩阵 $\bar R,\bar S$，将输入参考按 $U$ 的顺序堆叠为 $U^{\rm ref}$。
+
+取 $D$ 的主对角块为 $I$，下一条对角线上的块为 $-I$，其余为零。令 $b=[u_{k-1}^\top,0,\ldots,0]^\top$，则 $\Delta U=DU-b$。例如 $N=2$ 时，
+
+$$
+DU-b=
+\begin{bmatrix}I&0\\-I&I\end{bmatrix}
+\begin{bmatrix}u_0\\u_1\end{bmatrix}-
+\begin{bmatrix}u_{k-1}\\0\end{bmatrix}
+=\begin{bmatrix}u_0-u_{k-1}\\u_1-u_0\end{bmatrix}.
+$$
+
+这个式子也给出了输入变化量的硬边界 $\Delta U_{\min}\le DU-b\le\Delta U_{\max}$。令 $c_k=\Phi\hat x_k-X^{\rm ref}$，与 $U$ 有关的代价为
+
+$$
+\|\Gamma U+c_k\|_{\bar Q}^2
++\|U-U^{\rm ref}\|_{\bar R}^2
++\|DU-b\|_{\bar S}^2.
+$$
+
+收集二次项与一次项，得到
+
+$$
+\begin{aligned}
+H&=2\bigl(\Gamma^\top\bar Q\Gamma+\bar R+D^\top\bar S D\bigr),\\
+g_k&=2\bigl(\Gamma^\top\bar Q c_k-\bar R U^{\rm ref}-D^\top\bar S b\bigr).
+\end{aligned}
+$$
+
+</details>
+
+必须满足的限制作为硬约束。若某一状态上限允许短时越界，可改写为 $x_i\le x_{\max}+\epsilon_i$，将 $\epsilon_i\ge0$ 一并作为决策量，并在代价中惩罚它。这一软约束让优化器在跟踪误差与越界幅度之间作出取舍。
 
 ## 4. 实现与应用
 
-每个周期读取状态，更新参考与约束，使用上轮移位解热启动 QP，检查求解状态及原始残差，再执行 $U$ 的第一段。
+### 4.1 滚动求解
 
-```text
-X = predict(x0, U)
-H, f, A_qp, lower, upper = assemble_problem(x0, reference)
-solution = qp_solve(H, f, A_qp, lower, upper, warm_start)
-if solution passes status, residual and deadline checks:
-    apply first input
-else:
-    apply the predefined feasible fallback
-```
+1. 读取 $\hat x_k$、未来 $N$ 步的参考及上一拍下发的输入，更新 $g_k$ 和约束边界。
+2. 求解二次规划。可将上一轮剩余输入向前移一位，并补上末项，作为本轮求解的初值。
+3. 检查求解状态、约束残差和剩余时间。在本拍截止前下发 $u_k=u_{0\mid k}^\star$。求解失败或超时时，使用事先针对当前工况验证的备用控制律。
+4. 下一拍以新的状态估计为起点，预测终点从 $k+N$ 前移到 $k+N+1$。
 
-可使用 OSQP 官方 MPC 示例作为完整求解器集成参考。验证预测矩阵、状态约束和终端权重后，再测试闭环扰动与不可行情形。
+### 4.2 两步位置控制
+
+设 $T_s=1\,\mathrm{s}$、$N=2$，从位置和速度 $(0,0)$ 出发，目标为 $(1,0)$。沿用 [LQR 的两步调节算例](02_lqr.md#lqr-two-step-regulation)，现在加入每步加速度边界 $-0.5\le u_i\le0.5$，单位为 $\mathrm{m/s^2}$。取 $Q=S=0$、$P_f=I$、$R=0.1$，则每轮都在最小化
+
+$$
+J=(p_2-1)^2+v_2^2+0.1(u_0^2+u_1^2).
+$$
+
+| 控制时刻 | 当前状态 $(p,v)$ | 本轮最优输入序列 | 本拍执行 |
+| --- | --- | --- | --- |
+| 第 0 拍 | $(0,0)$ | $(0.5000,-0.2778)$ | $0.5000$ |
+| 第 1 拍 | $(0.25,0.5)$ | $(-0.0599,-0.3853)$ | $-0.0599$ |
+
+无约束方案约为 $(0.7877,-0.6507)$。如果只把两个数逐项裁剪到边界，就会得到 $(0.5,-0.5)$。首拍加速减少后，第二拍需要的制动也随之减少，所以联合优化选择了更小的制动幅值。
+
+第 0 拍执行 $0.5$ 后，物体按模型到达 $(0.25,0.5)$。上一轮为这个时刻计划了 $-0.2778$，当时考察的是第 2 拍的终端误差。现在预测终点移到第 3 拍，重新求解给出的当前输入是 $-0.0599$。
+
+<details class="kt-derivation" id="mpc-two-step-solution">
+<summary>输入约束下的两步最优解</summary>
+
+从静止出发，两步以后 $p_2=1.5u_0+0.5u_1$，$v_2=u_0+u_1$。把它们代入代价，得到 $\tfrac12 U^\top H U+g_0^\top U+1$，其中
+
+$$
+H=\begin{bmatrix}6.7&3.5\\3.5&2.7\end{bmatrix},\qquad
+g_0=\begin{bmatrix}-3\\-1\end{bmatrix}.
+$$
+
+无约束解满足 $HU=-g_0$，得 $U=(0.78767,-0.65068)^\top$，超出输入范围。在上边界 $u_0=0.5$ 上，对 $u_1$ 的导数为 $2.7u_1+0.75$，令其为零得 $u_1=-0.27778$。此时对 $u_0$ 的导数约为 $-0.62222$，从上边界减小 $u_0$ 会使代价增大。两项合起来满足凸问题的最优性条件。代回比较，逐项裁剪的终点为 $(0.5,0)$，代价为 $0.30$。联合优化取 $u_1=-5/18$，终点为 $(11/18,2/9)$，代价约为 $0.2333$。
+
+第二轮从 $p_0=0.25,\ v_0=0.5$ 出发。若两步加速度均为零，终点是 $(1.25,0.5)$。加上输入的贡献后，
+
+$$
+p_2=1.25+1.5u_0+0.5u_1,\qquad v_2=0.5+u_0+u_1.
+$$
+
+矩阵 $H$ 相同，线性项变为 $g_1=(1.75,1.25)^\top$。解 $HU=-g_1$ 得 $U=(-0.05993,-0.38527)^\top$，两项均在边界内。
+
+</details>
 
 ## 5. 分析与总结
 
-MPC 能在预测时域内协调约束与目标，代价是在线计算和模型依赖。预测时域、离散精度与求解预算应匹配系统动态和控制周期。
+采样周期 $T_s$ 决定多久可以利用一次新测量，预测时长 $NT_s$ 决定当前决策能看到多远的后果。固定 $T_s$ 时，增大 $N$ 可以提前考虑制动或未来的约束，同时增加待求输入的个数。每轮求解须在当前控制周期的时间预算内完成。
+
+<span id="33-递归可行性与稳定性"></span>
+
+### 5.1 递归可行性与稳定性
+
+递归可行性指本拍有可行解，执行首项后下一拍仍有可行解。在模型准确、约束固定的定点调节中，可以约束终点落入终端集合，并设计一个局部反馈，使集合内的状态满足约束且下一步仍留在集合内。这样，旧解剩余的输入再接上一拍局部反馈，就构成新一轮的可行解。
+
+若终端代价在该反馈下的下降量至少覆盖一步运行代价，最优代价也沿闭环下降。配合对状态误差正定的运行代价，可在可行域内论证渐近稳定。若代价含输入增量，做上述分析时将上一拍输入纳入状态。实际系统有扰动时，可按模型误差界收紧约束，为预测偏差预留裕量。
 
 ## 6. 关联与参考
 
-- [OSQP：MPC 示例](https://osqp.org/docs/examples/mpc.html)
-- [Rawlings、Mayne 与 Diehl：Model Predictive Control](https://sites.engineering.ucsb.edu/~jbraw/mpc/)
-- [线性二次调节器](02_lqr.md)
+- 有限时域 LQR 用 Riccati 递推求解无约束的线性二次问题，可与这里相同模型和权重下的结果对照。[线性二次调节器](02_lqr.md)
+- 命令存在传输延迟或执行器响应较慢时，可把相应动态纳入预测模型。[跟踪延迟与执行器动力学](06_tracking-latency-and-actuator-dynamics.md)
+- OSQP 的示例把未来状态和输入共同作为决策量，用等式约束表示动力学，并给出逐拍更新初始状态的实现。[OSQP 的 MPC 示例](https://osqp.org/docs/examples/mpc.html)
+- 非线性 MPC 直接用非线性动力学预测，仍逐拍求解有限时域问题。[Rawlings、Mayne 与 Diehl 的 MPC 教材](https://sites.engineering.ucsb.edu/~jbraw/mpc/)
+- iLQR 沿名义轨迹线性化动力学、建立局部二次代价，通过反向递推和向前试算改进输入序列。[MIT 轨迹优化讲义](https://underactuated.mit.edu/trajopt.html)

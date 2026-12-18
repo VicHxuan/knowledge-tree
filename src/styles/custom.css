@@ -23,6 +23,9 @@ button, a, summary, select { touch-action: manipulation; }
 .sl-markdown-content blockquote { border-inline-start: 1px solid var(--kt-control-line); color: var(--kt-muted); }
 .sl-markdown-content pre { border-radius: var(--kt-radius-sm); }
 .katex-display { overflow-x: auto; overflow-y: hidden; padding: .5rem 0; }
+.katex-display:focus-visible { outline: 2px solid var(--kt-focus); outline-offset: 1px; }
+/* Scale a formula's base, accents and scripts in the same frame. */
+.katex, .katex * { transition-property: none; }
 .content-panel + .content-panel { border-top: 0; padding-top: 0; }
 .content-panel:has(#_top) { padding-top: clamp(1.25rem, 2.5vw, 2.25rem); padding-bottom: .875rem; }
 header.header { border-bottom: 1px solid var(--kt-line); }

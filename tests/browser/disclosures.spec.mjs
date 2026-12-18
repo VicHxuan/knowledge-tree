@@ -164,6 +164,10 @@ test('移动端长公式在自身容器横滚，左右两端均可完整到达',
 		}),
 	);
 	expect(scrollable.length).toBeGreaterThan(0);
+	const keyboardFormula = page.locator('.sl-markdown-content .katex-display[tabindex="0"]').first();
+	await keyboardFormula.focus();
+	await page.keyboard.press('ArrowRight');
+	await expect.poll(() => keyboardFormula.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
 	for (const formula of scrollable) {
 		expect(formula.maxScroll).toBeGreaterThan(0);
 		expect(['auto', 'scroll']).toContain(formula.overflow);

@@ -2,155 +2,123 @@
 
 ## 1. 概述
 
-Dreamer 从观测序列学习潜在世界模型，在模型内生成想象轨迹并训练 Actor-Critic。实际交互持续修正模型，想象训练把模型预测转化为可直接执行的策略。
-
-以下以 Dreamer V1 的连续控制机制建立主线，再比较 V2 和 V3 的表示与梯度设计。
+从一段实测观测出发，若 Actor 改选了动作，记录中下一帧就不再对应这个动作。Dreamer 用环境中记录的观测、动作和奖励学习世界模型，用它推演另一种选择。在模型内，Actor 可以从同一段历史出发，尝试新的动作。模型预测这些动作带来的奖励，Critic 估计更远的回报。Dreamer V1 沿这条预测轨迹反向传播，训练 Actor。
 
 ## 2. 基础与定义
 
 ### 2.1 循环状态空间模型
 
-RSSM 用确定性记忆 $h_t$ 和随机变量 $z_t$ 构成潜在状态 $x_t=(h_t,z_t)$：
+环境执行 $a_{t-1}$ 后返回观测 $o_t$ 和奖励 $r_t$。世界模型根据这段历史推断潜在状态 $x_t=(h_t,z_t)$。其中 $h_t$ 是循环网络的记忆，$z_t$ 是随机变量。
 
 $$
-h_t=F_\phi(h_{t-1},z_{t-1},a_{t-1}),
+h_t=F_\phi(h_{t-1},z_{t-1},a_{t-1}).
 $$
 
-$$
-z_t\sim q_\phi(z_t\mid h_t,o_t),\qquad
-\hat z_t\sim p_\phi(z_t\mid h_t).
-$$
-
-后验 $q_\phi$ 利用实际观测修正状态，先验 $p_\phi$ 用于模型内预测。确定性记忆汇集历史，随机变量表达预测中的不确定性。
-
-### 2.2 网络与奖励约定
-
-世界模型还包含观测解码器和奖励预测头。Actor $\pi_\theta(a_t\mid x_t)$ 输出动作，Critic $V_\psi(x_t)$ 估计未来回报。
-
-令 $r_t$ 表示从 $x_t$ 执行动作 $a_t$ 后获得的奖励。RSSM 推进到 $x_{t+1}$，奖励头从该后继状态预测 $\hat r_t$。模型学习用实际观测和奖励监督，行为学习用想象回报监督。
+只根据记忆预测 $z_t$，得到先验 $p_t=p_\phi(z_t\mid h_t)$。读入本步观测后，得到后验 $q_t=q_\phi(z_t\mid h_t,o_t)$。与环境交互时，从后验得到当前状态。向未来展开时，从先验生成下一状态。
 
 ## 3. 核心原理
 
 ### 3.1 世界模型目标
 
-以实际轨迹的后验状态训练世界模型，基础目标包含观测重建、奖励预测和先验匹配：
+未来缺少真实观测，预测时只能使用先验。为让先验也能保留与决策有关的信息，训练时用经验库里的动作推进模型，从后验采样 $z_t$，再从 $x_t$ 预测观测和奖励。世界模型的损失为
 
 $$
-L_M=\mathbb E_q\sum_t\left[
--\log p_\phi(o_t\mid x_t)
--\log p_\phi(r_{t-1}\mid x_t)
-+\beta D_{\mathrm{KL}}\big(q_\phi(z_t\mid h_t,o_t)\|p_\phi(z_t\mid h_t)\big)
+L_M(\phi)=\mathbb E\sum_t\left[
+-\log p_\phi(o_t\mid x_t)-\log p_\phi(r_t\mid x_t)
++\beta D_{\mathrm{KL}}(q_t\Vert p_t)
 \right].
 $$
 
-奖励项只用于具有前一转移的状态。重建与奖励信号塑造状态表示，KL 项使无观测时的先验接近观测修正后的后验。包含终止预测时，增加继续概率的监督损失。
+期望覆盖抽取的经验片段与后验采样。前两项用实际观测和奖励监督预测。KL 项促使先验逼近读入当前观测后的后验，$\beta$ 控制这一项的权重。
 
 <details class="kt-derivation" id="dreamer-gaussian-kl">
-<summary>高斯潜在变量的 KL 散度</summary>
+<summary>先验与后验的 KL 散度</summary>
 
-V1 使用连续高斯潜在变量。对后验 $q=\mathcal N(\mu_q,\operatorname{diag}(\sigma_q^2))$ 与先验 $p=\mathcal N(\mu_p,\operatorname{diag}(\sigma_p^2))$：
+V1 使用对角高斯分布。记 $q_t,p_t$ 各维的均值和标准差分别为 $\mu_{q,i},\sigma_{q,i}$ 与 $\mu_{p,i},\sigma_{p,i}$，则
 
 $$
-D_{\mathrm{KL}}(q\|p)=\frac12\sum_i\left[
+D_{\mathrm{KL}}(q_t\Vert p_t)=\tfrac12\sum_i\left[
 \log\frac{\sigma_{p,i}^2}{\sigma_{q,i}^2}
 +\frac{\sigma_{q,i}^2+(\mu_{q,i}-\mu_{p,i})^2}{\sigma_{p,i}^2}-1
 \right].
 $$
 
-后验融合当前观测，先验只使用转移后的确定性记忆。二者的匹配帮助模型在想象阶段维持与实际数据一致的潜在分布。
+上式来自 $\mathbb E_q[\log q-\log p]$。逐维代入高斯对数密度，用 $\mathbb E_q[(z_i-\mu_{p,i})^2]=\sigma_{q,i}^2+(\mu_{q,i}-\mu_{p,i})^2$ 展开平方项。官方实现给批次平均 KL 设置下限，低于阈值时停止这一项的梯度。
 
 </details>
 
 ### 3.2 想象回报
 
-从实际序列推断的后验状态开始，固定模型参数，交替采样动作和先验状态。用预测奖励与 Critic 构造有限时域 $\lambda$-return：
+取经验片段的后验状态作为起点 $\hat x_0$。Actor 生成新动作 $\hat a_0$，世界模型按先验生成 $\hat x_1$，奖励网络给出预测 $\hat r_1$。重复这一过程，得到 $H$ 个未来状态。
+
+按 [V1 实现](https://github.com/danijar/dreamer/blob/master/dreamer.py)的编号，$\hat r_j$ 是到达 $\hat x_j$ 时的奖励，$V_\psi(\hat x_j)$ 估计从这一帧起的折扣回报。取 $G_H^\lambda=V_\psi(\hat x_H)$，从 $H-1$ 向 $1$ 倒推
 
 $$
-G_H^\lambda=V_\psi(x_H),
+G_j^\lambda=\hat r_j+\gamma_j\big[(1-\lambda)V_\psi(\hat x_{j+1})+\lambda G_{j+1}^\lambda\big].
 $$
 
-$$
-G_t^\lambda=\hat r_t+\gamma_t\left[(1-\lambda)V_\psi(x_{t+1})+\lambda G_{t+1}^\lambda\right].
-$$
-
-持续任务可取 $\gamma_t=\gamma$；带继续概率预测时，使用 $\gamma_t=\gamma\hat c_t$。想象过程中采用先验推进，奖励和价值直接在潜在状态上计算。
+这里把到达帧的奖励与该帧的价值放在同一下标。与 [SHAC 的回报递推](08_shac.md#shac-lambda-return)对照时，SHAC 从动作前的状态开始计值，此处则把 $\hat r_1$ 计入 $\hat x_1$ 的目标。$\gamma_j$ 为该步折扣。$\lambda$ 越大，当前回报采用的后续预测奖励越多。
 
 ### 3.3 Actor 与 Critic
 
-V1 的连续控制 Actor 最大化想象回报。令 $w_t=\prod_{j<t}\gamma_j$ 表示到达该步的折扣权重：
+Actor 最大化想象回报，Critic 拟合相同回报。令 $w_1=1$、$w_{j+1}=w_j\gamma_j$，两者的损失为
 
 $$
-L_\pi=-\mathbb E\left[\sum_{t=0}^{H-1}w_tG_t^\lambda\right],
-\qquad
-L_V=\frac12\mathbb E\left[\sum_{t=0}^{H-1}w_t
-(V_\psi(x_t)-\operatorname{sg}(G_t^\lambda))^2\right].
+L_\pi(\theta)=-\mathbb E\sum_{j=1}^{H-1}w_jG_j^\lambda,\qquad
+L_V(\psi)=\tfrac12\mathbb E\sum_{j=1}^{H-1}w_j
+\big(V_\psi(\hat x_j)-\operatorname{sg}(G_j^\lambda)\big)^2 .
 $$
 
-Actor 更新通过重参数化动作与状态传播回报梯度，模型和 Critic 参数固定；Critic 更新以分离后的状态和回报为训练数据。继续概率权重的梯度处理按实现中的停止梯度约定核对。
+训练 Actor 时，固定世界模型与 Critic 的参数，沿奖励、价值和状态转移对动作求导。训练 Critic 时，固定想象状态和回报标签，只更新价值预测。$\operatorname{sg}$ 表示停止梯度，两个损失都将外层权重 $w_j$ 视为常量。
 
 <details class="kt-derivation" id="dreamer-actor-critic-gradients">
-<summary>想象学习的计算图</summary>
+<summary>预测奖励到动作的梯度</summary>
 
-V1 Actor 的路径为：
+V1 对连续动作和潜在转移采用可重参数化采样。固定起点和采样噪声，第一个想象奖励通过第一步动作传回策略参数。
 
 $$
-\theta\rightarrow a_t\rightarrow x_{t+1}\rightarrow
-\{\hat r_t,V_\psi(x_{t+1}),a_{t+1}\}\rightarrow G_t^\lambda.
+\nabla_\theta\hat r_1
+=\left(\frac{\partial\hat a_0}{\partial\theta}\right)^\top
+ \left(\frac{\partial\hat x_1}{\partial\hat a_0}\right)^\top
+ \nabla_{\hat x_1}\hat r_1 .
 $$
 
-冻结世界模型参数仍允许计算 $\partial x_{t+1}/\partial a_t$。冻结 Critic 参数仍允许计算 $\partial V_\psi/\partial x$。
-
-Critic 拟合时，输入状态与目标回报作为固定数据；梯度路径为 $\psi\rightarrow V_\psi(x_t)\rightarrow L_V$。两种更新对同一回报张量采用不同的梯度边界。
+三项导数分别来自 Actor、潜在动力学和奖励网络。价值项的末项导数来自 Critic。V1 实现将每一步送入 Actor 的状态特征视为常量，并保留动作经过模型影响后续状态的求导路径。
 
 </details>
 
-### 3.4 版本演进
-
-| 版本 | 潜在表示与训练设计 | Actor 梯度 |
-|---|---|---|
-| V1 | 连续随机状态，模型内连续控制 | 通过想象回报的路径梯度 |
-| V2 | 离散随机状态、KL 平衡等改进 | 按动作空间与配置使用 REINFORCE、路径梯度或组合 |
-| V3 | 离散随机状态、尺度稳健的奖励与价值预测、回报归一化 | Nature 版本采用 REINFORCE 与熵正则 |
-
-V3 的策略目标可概括为：
-
-$$
-L_\pi^{\mathrm{V3}}=-\mathbb E\left[
-\log\pi_\theta(a_t\mid x_t)\operatorname{sg}(\tilde A_t)
-+\eta\mathcal H(\pi_\theta(\cdot\mid x_t))\right].
-$$
-
-$\tilde A_t$ 为按回报尺度处理的优势。世界模型提供状态、奖励与回报目标，Actor 使用固定优势的得分函数梯度。V3 的奖励和价值采用变换后离散支持上的分布预测，复现时应使用对应分类目标。
-
 ## 4. 实现与应用
 
-### 4.1 学习流程
+1. 用当前观测更新后验状态，由 Actor 选动作。将环境返回的新观测和奖励连同动作存入经验库。
+2. 抽取连续片段，沿记录动作推断后验，用观测、奖励和 KL 损失训练世界模型。
+3. 以这些后验状态为起点，在模型中采样新轨迹，倒推回报并更新 Actor 和 Critic。回到环境后，用更新的 Actor 继续采样。
 
-1. 在实际环境收集观测、动作、奖励与边界标志。
-2. 从连续片段推断 RSSM 后验，更新世界模型。
-3. 从后验状态开始，用先验和当前 Actor 生成想象轨迹。
-4. 反向递推回报，按版本定义更新 Actor 与 Critic。
-5. 回到实际环境，更新记忆状态并执行 Actor 输出。
+例如设想象长度为 3，生成 $\hat x_1,\hat x_2,\hat x_3$。前两帧分别获得 $0,1$，后两帧的价值预测均为 2。取 $\gamma_j=0.9,\lambda=0.5$，可以用下面的结果检查数组切片。
 
-观测编码和循环记忆参与部署，图像解码主要用于训练及诊断。回合重置时同步重置相关记忆状态。
+<details class="kt-derivation" id="dreamer-frame-index">
+<summary>想象轨迹与训练索引</summary>
 
-### 4.2 无人机视觉控制
+最后一帧仅提供自举值 $G_3^\lambda=2$。第二帧和第一帧的标签分别为
 
-可将相机、惯性信息和历史动作编码为潜在状态，预测任务奖励并训练导航策略。模型应保留速度、障碍关系和执行器响应等影响控制的时序信息。
+$$
+G_2^\lambda=1+0.9\times2=2.8,\qquad
+G_1^\lambda=0+0.9(0.5\times2+0.5\times2.8)=2.16.
+$$
 
-评估同时检查实际导航回报、先验多步预测、历史长度和延迟敏感性。图像重建清晰度只反映模型目标的一部分，不能替代闭环控制评价。
+因此价值网络的两个训练输入是 $\hat x_1,\hat x_2$，权重分别为 $1,0.9$。Actor 对应的加权回报和为 $2.16+0.9\times2.8=4.68$。V1 代码用均值汇总，单条等长轨迹的这两项共给出损失 $-2.34$。
+
+</details>
 
 ## 5. 分析与总结
 
-Dreamer 将高维观测压缩为可递推状态，再用模型内数据训练行为。RSSM 提供任务相关的历史表示，其信息充分性取决于数据与训练目标。
-
-V1 展示潜在模型中的路径梯度，V2 和 V3 进一步发展状态表示和行为学习。比较 Dreamer 与 SHAC、MBPO 时，应明确具体版本的 Actor 梯度与模型用途。
+| 版本 | 潜在状态 | Actor 的更新 |
+|---|---|---|
+| V1 | 连续高斯变量 | 在连续控制中，沿想象回报对动作求导 |
+| V2 | 多组离散类别变量 | 连续控制使用路径梯度，Atari 使用 REINFORCE |
+| V3 | 多组离散类别变量 | 用归一化优势加权动作的对数概率，并加入熵正则 |
 
 ## 6. 关联与参考
 
-- 前置：[Model-Based RL 基础](01_model-based-rl-foundations.md)、[可微模型与策略梯度](07_differentiable-policy-optimization.md)。
-- 对照：[TD-MPC](05_td-mpc.md)、[SHAC](08_shac.md)、[SuperMimic](10_supermimic.md)。
-- Hafner 等：[Dream to Control: Learning Behaviors by Latent Imagination](https://openreview.net/forum?id=S1lOTC4tDS)，ICLR 2020。
-- Hafner 等：[Mastering Atari with Discrete World Models](https://openreview.net/forum?id=0oabwyZbOu)，ICLR 2021。
-- Hafner 等：[Mastering diverse control tasks through world models](https://www.nature.com/articles/s41586-025-08744-2)，Nature 2025。
-- [DreamerV3 官方实现](https://github.com/danijar/dreamerv3)。
+- 世界模型和想象回报见 [Dreamer V1 论文](https://openreview.net/forum?id=S1lOTC4tDS)与[官方实现](https://github.com/danijar/dreamer/blob/master/dreamer.py)。
+- 离散潜在状态和策略更新见 [Dreamer V2 论文](https://openreview.net/forum?id=0oabwyZbOu)与 [Dreamer V3 论文](https://www.nature.com/articles/s41586-025-08744-2)。
+- 利用潜在状态在线规划，见 [TD-MPC](05_td-mpc.md)。路径梯度的一般形式见[可微模型与策略梯度](07_differentiable-policy-optimization.md)。

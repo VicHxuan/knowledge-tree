@@ -22,6 +22,21 @@
 	const article = document.querySelector<HTMLElement>('.sl-markdown-content');
 	const disclosures = [...(article?.querySelectorAll<HTMLDetailsElement>('details.kt-derivation') ?? [])];
 
+	// 仅让实际溢出的公式进入 Tab 顺序。展开推导、字体载入和改变窗口宽度时重新测量。
+	const formulas = article?.querySelectorAll<HTMLElement>('.katex-display');
+	if (formulas?.length && 'ResizeObserver' in window) {
+		const syncFocus = (formula: Element) => {
+			if (formula.clientWidth && formula.scrollWidth > formula.clientWidth) {
+				formula.setAttribute('tabindex', '0');
+			} else {
+				formula.removeAttribute('tabindex');
+			}
+		};
+		const observer = new ResizeObserver(entries => entries.forEach(({ target }) => syncFocus(target)));
+		formulas.forEach(formula => observer.observe(formula));
+		document.fonts.ready.then(() => formulas.forEach(syncFocus));
+	}
+
 	if (article && disclosures.length) {
 		const controls = document.createElement('div');
 		controls.className = 'kt-disclosure-controls';

@@ -1,0 +1,24 @@
+---
+title: "推理部署与性能分析"
+description: "模型导出、数值一致性、端到端时延与硬件瓶颈"
+sidebar:
+  order: 3
+---
+
+import TopicIndex from '../../../../components/TopicIndex.astro';
+
+## 板块定位
+
+将训练得到的模型接入目标设备，验证同一份输入是否产生一致的输出，并测量从输入就绪到结果可用的时间。
+
+## 阅读主线
+
+先固定样本，逐级比较 PyTorch、ONNX 与目标引擎的输出。数值一致后，沿 CPU 预处理、数据搬运、GPU 执行与结果读取定位瓶颈，再选择批量、精度和并行方式。
+
+## 主题目录
+
+<TopicIndex prefix="engineering-tools/inference-and-performance" />
+
+## 下一步
+
+[分布式训练架构](/knowledge-tree/engineering-tools/ppo-in-multi-gpu/distributed-rl-training-architecture/) · [仿真平台](/knowledge-tree/simulation-evaluation/simulation-environment/simulator-overview/) · [导航系统部署与验证](/knowledge-tree/real-flight/navigation-system-integration/)

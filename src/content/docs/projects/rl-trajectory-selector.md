@@ -1,50 +1,62 @@
 ---
 title: "RL 轨迹选择器"
-description: "用 PPO 在仿真中训练轨迹候选选择策略——训练基础设施与工程实践"
+description: "在固定候选集上学习轨迹选择，分析评分融合、策略熵与执行误差"
 sidebar:
   order: 3
 ---
 
 ## 项目定位
 
-用强化学习训练一个**轨迹候选选择器**：上游给出若干条候选轨迹（经典规划器或生成网络输出），策略网络从中选出一条执行。这是「学习式」与「经典」路线的折中——不追求端到端，而是把学习模块插在管线中最有价值的决策点上。
+[YOPO](/knowledge-tree/projects/yopo/)给出一组候选和初始评分。选择器结合环境、历史与候选特征，对当前有效轨迹重新排序。研究目标是确定学习评分在哪些场景改善了选择，以及改善能否延续到实际跟踪。
 
 ## 系统与知识关系
 
 ### 技术栈
 
-| 环节 | 选型 |
-| --- | --- |
-| 训练算法 | PPO（on-policy，并行采样） |
-| 物理仿真 | Isaac Sim |
-| RL 框架 | skrl 2.1.0（原版） |
-| 训练基础设施 | 多服务器多 GPU，TensorBoard 监控 |
+Isaac Sim 提供并行环境，skrl 2.1.0 组织 [PPO 采样与更新](/knowledge-tree/learning-based-planning/engineering-practice/ppo-walkthrough/)。每步保存观测、候选集合、有效掩码、选择编号和旧策略对数概率。训练阶段通过[多卡训练](/knowledge-tree/engineering-tools/ppo-in-multi-gpu/multi-gpu-training-deployment-guide/)扩展采样，使用 TensorBoard 对照策略与任务指标。
 
-选型理由与训练链路的完整走读：
-
-- [PPO 算法](/knowledge-tree/learning-based-planning/rl-algorithms/model-free-rl/ppo/)：一次迭代的数据流；
-- [PPO 全流程走读与调参](/knowledge-tree/learning-based-planning/engineering-practice/ppo-walkthrough/)：从训练脚本到 checkpoint；
-- [多服务器多 GPU 训练](/knowledge-tree/engineering-tools/ppo-in-multi-gpu/multi-gpu-training-deployment-guide/)：跨机环境的搭建与排障；
-- [训练指标与诊断](/knowledge-tree/learning-based-planning/engineering-practice/tensorboard-metrics/)：判断训练是否在正确轨道上的速查表。
+一套仿真配置将 15 条当前候选与 15 条历史候选放入同一集合。历史轨迹保留中间点、终点和分段时长，按当前边界重建。存在掩码决定哪些槽位参与特征交互，可执行掩码决定哪些候选进入动作分布。
 
 ### 工程要点
 
-这一类项目的重心常常不在算法而在训练工程，实践中反复被验证的几条：
+设原生成器的非负评分为 $s_i$，转换后 $S_i=s_i/(1+s_i)$。Actor 为每条候选输出分数 $Q_i$，同时为本次决策输出一个共享权重 $\alpha\in[0,1]$。两个分支都取高分优先。融合分数与选择概率为
 
-1. **先跑通最小闭环再上规模**：单进程单环境验证 reward 收敛趋势，再扩展到并行采样；
-2. **训练与评估分别记录**：联合观察奖励分量、优化诊断和固定场景中的成功率、安全性与效率；
-3. **配置即代码**：训练配置（网络结构、超参、环境参数）与训练脚本一起进版本管理，保证可复现。
+$$
+l_i=(1-\alpha)S_i+\alpha Q_i,\qquad
+p_i=\frac{\exp(l_i/T)}{\sum_{j\in\mathcal V}\exp(l_j/T)}.
+$$
 
-详细展开见[无人机强化学习任务设计](/knowledge-tree/learning-based-planning/engineering-practice/rl-engineering-pitfalls/)。
+上式适用于非空有效集合 $\mathcal V$ 内的候选，集合外概率为零。$T>0$ 是温度。$\alpha$ 越接近 1，融合越偏向学习分数。两个分支的分数跨度也会改变排序，比较融合权重时一并记录各分支的分数标准差和首选一致率。
+
+<details class="kt-derivation" id="selector-two-scores">
+<summary>两条候选的选择概率</summary>
+
+取两条有效轨迹，原始评分为 3 和 1，压缩后分别为 $0.75$ 和 $0.50$。学习分支给出的分数为 $0.2$ 和 $0.8$。两条轨迹各有一个分支偏好它。
+
+在 $\alpha=0.5$ 时，两条融合分数为 $0.475$ 和 $0.65$。取 $T=0.25$，第二条的选择概率为
+
+$$
+p_2=\frac{1}{1+\exp((0.475-0.65)/0.25)}\approx0.668.
+$$
+
+取最大分数时选第二条，按概率采样时第一条仍有约三分之一的机会。要核验选择结果，需同时保存融合分数和本次采用的选取方式。
+
+</details>
 
 ## 实践入口
 
-[轨迹候选生成与选择](/knowledge-tree/learning-based-planning/learning-based-trajectory-planning/trajectory-candidate-selection/)说明候选观测、概率比、梯度和生成质量与选择质量的区别。
+### 候选与选择的误差分解
 
-从 [PPO 算法主线](/knowledge-tree/learning-based-planning/rl-algorithms/model-free-rl/ppo/)进入，按[训练工程走读](/knowledge-tree/learning-based-planning/engineering-practice/ppo-walkthrough/)检查环境接口、采样、更新和记录。复现实验时固定源码版本、任务配置、checkpoint 与评估协议。
+冻结生成器，在同一批观测上分别使用原始评分、学习评分、融合评分和参考代价排序。先看集合里是否存在平滑可行的候选，再算[选择遗憾](/knowledge-tree/learning-based-planning/learning-based-trajectory-planning/trajectory-candidate-selection/)。用同一条选中轨迹重放交接，单独统计边界速度与加速度跳变。
+
+### 策略熵与融合权重
+
+有效候选数 $K>1$ 时，可用归一化熵 $-\sum_i p_i\log p_i/\log K$ 比较概率的分散程度。只有一条候选时记录为强制选择，空集触发制动，并区分无候选和全部被筛除。
+
+按候选数、场景和温度分组，将熵与选择遗憾放到同一张表中。低熵组若仍经常选错，概率集中就不足以支持增加学习分支权重。若高熵组有多条代价接近的候选，先检查它们的几何重复率。
 
 ## 进展与证据
 
-项目持续迭代中。任务设计（state / action / reward 抽象）的方法论整理在[学习式无人机规划](/knowledge-tree/learning-based-planning/learning-based-trajectory-planning/learning-based-planning-overview/)。
+训练记录中出现过熵先降后升、融合权重接近 1 的现象。用熵调整 $\alpha$ 仍是待验证的策略。可比较固定权重、学习权重和按熵调节三组，固定场景与评估预算，报告成功率、选择遗憾和交接残差。训练时采样与评估时取最高分的结果分开统计。
 
-本页整理知识与复现入口；具体实验结论需附配置、评估协议及结果记录后补充。
+将选择编号、奖励分项和状态接入 [Reward-Shaper](/knowledge-tree/projects/reward-shaper/) 后，可逐步回查选轨对应的奖励。要区分规划与执行造成的卡顿，按 [ROS 录包重放](/knowledge-tree/engineering-tools/px4-ros/ros1/) 核对参考时刻与控制曲线。

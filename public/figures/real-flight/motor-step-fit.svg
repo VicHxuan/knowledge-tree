@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 416" width="760" height="416" role="img" aria-labelledby="step-title step-desc">
+  <title id="step-title">电机机械转速的一阶阶跃响应与时间常数</title>
+  <desc id="step-desc">合成示例。以毫秒计时，机械转速 n(t) = 400 − 200 exp(−t/20)，从 200 r/s 上升并趋近目标 400 r/s。经过一个时间常数 20 ms，转速为 326.42 r/s，已完成总变化量的 63.21%。</desc>
+  <rect width="760" height="416" fill="white"/>
+  <g font-family="'Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="18" fill="#192e38">
+    <text x="28" y="38" font-size="20" font-weight="600">机械转速 n（r/s）</text>
+    <path d="M256 31H294" stroke="#00675e" stroke-width="3.5"/>
+    <text x="304" y="38">一阶响应</text>
+    <path d="M409 31H447" stroke="#49616b" stroke-width="2.5" stroke-dasharray="10 5"/>
+    <text x="457" y="38">目标转速 400 r/s</text>
+    <text x="732" y="38" text-anchor="end" fill="#49616b" font-size="17">合成示例</text>
+
+    <path d="M72 145H712 M72 210H712 M72 275H712" stroke="#cfdeda"/>
+    <g fill="none" stroke="#49616b" stroke-width="1.5">
+      <path d="M72 68V340H724"/>
+      <path d="M72 340v6 M136 340v6 M200 340v6 M264 340v6 M328 340v6 M392 340v6 M456 340v6 M520 340v6 M584 340v6 M648 340v6 M712 340v6"/>
+    </g>
+    <g fill="#49616b" font-size="17" text-anchor="end">
+      <text x="58" y="346">200</text><text x="58" y="281">250</text>
+      <text x="58" y="216">300</text><text x="58" y="151">350</text>
+      <text x="58" y="86">400</text>
+    </g>
+    <g fill="#49616b" font-size="17" text-anchor="middle">
+      <text x="72" y="368">0</text><text x="136" y="368">10</text>
+      <text x="200" y="368" fill="#ad441c" font-weight="600">20</text>
+      <text x="264" y="368">30</text><text x="328" y="368">40</text>
+      <text x="392" y="368">50</text><text x="456" y="368">60</text>
+      <text x="520" y="368">70</text><text x="584" y="368">80</text>
+      <text x="648" y="368">90</text><text x="712" y="368">100</text>
+    </g>
+    <text x="392" y="399" text-anchor="middle">阶跃后时间 t（ms）</text>
+
+    <path d="M72 80H712" stroke="#49616b" stroke-dasharray="10 5" stroke-width="2.5"/>
+    <path d="M72 175.649H200V340" stroke="#ad441c" stroke-width="1.75" stroke-dasharray="4 4" fill="none"/>
+    <!-- x = 72 + 6.4t, y = 80 + 260 exp(−t/20). Hermite interpolation at 10 ms intervals. -->
+    <path fill="none" stroke="#00675e" stroke-width="3.5" d="M72 340
+      C93.333 296.667 114.667 263.981 136 237.698
+      C157.333 211.415 178.667 191.590 200 175.649
+      C221.333 159.707 242.667 147.683 264 138.014
+      C285.333 128.345 306.667 121.052 328 115.187
+      C349.333 109.323 370.667 104.899 392 101.342
+      C413.333 97.785 434.667 95.102 456 92.945
+      C477.333 90.787 498.667 89.160 520 87.851
+      C541.333 86.543 562.667 85.556 584 84.762
+      C605.333 83.968 626.667 83.370 648 82.888
+      C669.333 82.407 690.667 82.044 712 81.752"/>
+    <circle cx="72" cy="340" r="5.5" fill="#00675e"/>
+    <text x="101" y="324" fill="#00675e">n₀ = 200</text>
+    <circle cx="200" cy="175.649" r="7" fill="#ad441c" stroke="white" stroke-width="2"/>
+    <g fill="#ad441c" font-weight="600">
+      <text x="220" y="183">326.42 r/s</text>
+      <text x="220" y="324">τ = 20 ms</text>
+    </g>
+    <text x="220" y="248">转速增量达到总变化量的 <tspan fill="#ad441c" font-weight="600">63.21%</tspan></text>
+  </g>
+</svg>

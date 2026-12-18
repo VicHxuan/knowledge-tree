@@ -1,14 +1,17 @@
 ---
 title: "研究项目"
-description: "围绕无人机轨迹规划展开的三个方向：端到端规划网络、RL 轨迹选择器与 MINCO 优化管线"
+description: "从轨迹生成、候选选择到奖励分析的四项实践"
 sidebar:
   order: 1
 ---
 
-三个互相关联的研究方向，覆盖「学习式」与「经典」两条技术路线：
+[MINCO 规划管线](/knowledge-tree/projects/minco-planning-pipeline/)与 [YOPO](/knowledge-tree/projects/yopo/)分别从数值优化和网络预测出发生成轨迹。两条路线都需要检验轨迹边界、连续性和计算时间。
 
-- [YOPO：一次性规划网络](/knowledge-tree/projects/yopo/) — 端到端轨迹规划的论文走读与跟踪
-- [RL 轨迹选择器](/knowledge-tree/projects/rl-trajectory-selector/) — PPO + Isaac Sim 的训练实践
-- [MINCO 规划管线](/knowledge-tree/projects/minco-planning-pipeline/) — 经典轨迹优化方法族的梳理与实现
+[RL 轨迹选择器](/knowledge-tree/projects/rl-trajectory-selector/)在已有候选中学习决策。[Reward-Shaper](/knowledge-tree/projects/reward-shaper/)将训练使用的奖励拆回每一步，帮助判断评分与任务目标是否一致。
 
-三个方向共享同一套知识底座：数学基础、经典规划控制与学习式规划板块，具体依赖关系见[知识图谱](/knowledge-tree/knowledge-map/)。
+| 研究问题 | 实践入口 |
+|---|---|
+| 空间点与时间怎样决定一条曲线 | [MINCO 的两段轨迹算例](/knowledge-tree/projects/minco-planning-pipeline/) |
+| 视场变化如何影响候选覆盖 | [YOPO 的多视角实验](/knowledge-tree/projects/yopo/) |
+| 平滑性损失产生在哪个环节 | [选择器的对照实验](/knowledge-tree/projects/rl-trajectory-selector/) |
+| 奖励差异集中在哪个时刻 | [单摆轨迹重算](/knowledge-tree/projects/reward-shaper/) |

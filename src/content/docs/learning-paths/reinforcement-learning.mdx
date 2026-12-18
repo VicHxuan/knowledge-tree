@@ -9,7 +9,7 @@ import LearningPathStepper from '../../../components/LearningPathStepper.astro';
 
 ## 学习目标
 
-沿着「数学语言 → RL 核心公式 → 算法演进 → PPO → 工程实践」完成一次闭环：能够解释策略为何更新、优势如何估计，以及如何从训练指标定位问题。
+从一条带奖励的转移出发，算出同一批数据上的价值目标和优势。再用它们解释 PPO 的两组参数怎样更新，以及该从哪些训练记录核对计算。
 
 ## 开始之前
 
@@ -23,16 +23,16 @@ import LearningPathStepper from '../../../components/LearningPathStepper.astro';
 	pathId="reinforcement-learning"
 	legacyStepIds={['optimization-theory', 'probability-and-gaussian', 'rl-foundations', 'algorithm-evolution', 'trpo', 'ppo', 'engineering-pitfalls', 'ppo-walkthrough', 'tensorboard-metrics', 'work-pipeline']}
 	steps={[
-		{ id: 'optimization-theory', slug: 'mathematics/calculus-optimization/optimization-theory', note: '凸优化、拉格朗日对偶——TRPO/PPO 推导的语言底座' },
+		{ id: 'optimization-theory', slug: 'mathematics/calculus-optimization/optimization-theory', note: '把限制策略变化的要求写成带约束的优化问题' },
 		{ id: 'probability-and-gaussian', slug: 'mathematics/probability-statistics/probability-bayesian-inference', note: '分布与期望，再补充高斯分布与状态估计的性质' },
 		{ id: 'rl-foundations', slug: 'learning-based-planning/rl-algorithms/rl-foundations/reinforcement-learning-foundations', note: 'MDP、贝尔曼方程到策略梯度的数学主线' },
 		{ id: 'algorithm-evolution', slug: 'learning-based-planning/rl-algorithms/rl-foundations/rl-algorithm-evolution', note: '从值方法到策略梯度，建立算法族谱' },
-		{ id: 'trpo', slug: 'learning-based-planning/rl-algorithms/model-free-rl/trpo', note: '信赖域思想的完整推导' },
+		{ id: 'trpo', slug: 'learning-based-planning/rl-algorithms/model-free-rl/trpo', note: '解释 TRPO 如何把策略变化约束放进更新步骤' },
 		{ id: 'ppo', slug: 'learning-based-planning/rl-algorithms/model-free-rl/ppo', note: '沿 Actor/Critic、rollout、GAE、裁剪目标与多轮更新理解一次完整迭代' },
 		{ id: 'engineering-pitfalls', slug: 'learning-based-planning/engineering-practice/rl-engineering-pitfalls', note: '动手训练前核对观测、奖励与训练稳定性的常见问题' },
 		{ id: 'ppo-walkthrough', slug: 'learning-based-planning/engineering-practice/ppo-walkthrough', note: '从训练脚本到 checkpoint 的完整链路' },
-		{ id: 'tensorboard-metrics', slug: 'learning-based-planning/engineering-practice/tensorboard-metrics', note: '训练监控与调参速查' },
-		{ id: 'work-pipeline', slug: 'learning-based-planning/learning-based-trajectory-planning/learning-based-planning-overview', note: '应用视角：这些方法如何用于无人机轨迹输出' },
+		{ id: 'tensorboard-metrics', slug: 'learning-based-planning/engineering-practice/tensorboard-metrics', note: '用回报、价值误差和概率比检查同一轮更新' },
+		{ id: 'work-pipeline', slug: 'learning-based-planning/learning-based-trajectory-planning/learning-based-planning-overview', note: '沿一次策略输出检查轨迹与环境反馈' },
 	]}
 />
 
@@ -51,3 +51,4 @@ import LearningPathStepper from '../../../components/LearningPathStepper.astro';
 - **网络骨干**：[CNN](/knowledge-tree/learning-based-planning/neural-network-architectures/cnn/)、[RNN/LSTM](/knowledge-tree/learning-based-planning/neural-network-architectures/rnn-lstm/)、[Attention/Transformer](/knowledge-tree/learning-based-planning/neural-network-architectures/attention-transformer/)——用于设计观测编码器。
 
 - **模型式控制分支**：[模型式控制学习路径](/knowledge-tree/learning-paths/model-based-control/)，从模型梯度到 SHAC 与 SuperMimic。
+- 从[模仿学习](/knowledge-tree/learning-based-planning/imitation-and-skill-learning/)理解示范信号，用[混合专家模型](/knowledge-tree/learning-based-planning/neural-network-architectures/mixture-of-experts/)分析多任务分工。奖励诊断可参考 [Reward-Shaper](/knowledge-tree/projects/reward-shaper/)。

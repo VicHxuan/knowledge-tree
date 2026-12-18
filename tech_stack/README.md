@@ -10,8 +10,8 @@
 | [传统规划控制](02_classical-planning-control/) | 状态估计与建图 → 路径搜索 → 轨迹优化 → 跟踪控制 |
 | [学习式规划](03_learning-based-planning/) | 观测 → 表示学习 → 策略或规划网络 → 动作/轨迹 → 反馈 |
 | [工程工具链](04_engineering-tools/) | 飞行软件栈、训练基础设施与 Git 参考 |
-| [仿真与评估](05_simulation-evaluation/) | 平台、场景、固定评估协议、泛化、真机迁移 |
-| [真机飞行](06_real-flight/) | 遥控链路、机载导航、四旋翼建模、参数辨识与链路延迟 |
+| [仿真与评估](05_simulation-evaluation/) | 平台、场景、固定评估协议与泛化评估 |
+| [真机飞行](06_real-flight/) | 遥控与导航、PX4、Betaflight、动力学建模、辨识与延迟 |
 | [大语言模型基础与应用](07_llm-base/) | 独立阅读线，从一次模型推理到论文检索、引用核验与智能体协作 |
 
 数学为两条技术主线提供语言；工程、评估和实飞将方法连接成可复现系统。具体文章的可阅读/撰写中状态，以网站分类目录为准。
@@ -20,7 +20,7 @@
 
 [学习式规划](03_learning-based-planning/04_learning-based-trajectory-planning/01_learning-based-planning-overview.md) → [任务设计](03_learning-based-planning/03_engineering-practice/02_uav-rl-task-design.md) → [PPO 走读](03_learning-based-planning/03_engineering-practice/01_ppo-walkthrough.md) → [导航评估](05_simulation-evaluation/02_evaluation-methodology/01_navigation-evaluation.md) → [系统部署](06_real-flight/02_navigation-system-integration.md)。
 
-[四旋翼动力学与飞控响应](06_real-flight/03_quadrotor-dynamics-and-control-modeling.md) → [Real-to-Sim 参数辨识](06_real-flight/04_real-to-sim-parameter-identification.md) → [Sim-to-Real 飞行链路延迟](06_real-flight/05_sim-to-real-latency-configuration.md)。
+[PX4](06_real-flight/03_px4.md) 或 [Betaflight](06_real-flight/04_betaflight.md) → [四旋翼动力学与飞控响应](06_real-flight/05_quadrotor-dynamics-and-control-modeling.md) → [Real-to-Sim 参数辨识](06_real-flight/06_real-to-sim-parameter-identification.md) → [Sim-to-Real 飞行链路延迟](06_real-flight/07_sim-to-real-latency-configuration.md)。
 
 技术文章维护通用机制；项目页维护具体实现、配置和实验结果。
 

@@ -2,127 +2,113 @@
 
 ## 1. 概述
 
-可微策略优化把策略、动力学和奖励连接成计算图，通过未来回报对动作的导数更新策略。PILCO 从概率模型中的期望代价求导；SVG 用重参数化连接随机策略、随机动力学与价值函数；SHAC 将这种梯度限制在短时域，并用 Critic 估计后续回报。
+在 [MBPO](03_mbpo.md#mbpo-gradient-path) 中，下一状态参与构造价值目标。若模型还给出下一状态对动作的导数，就能直接估计一个小的动作变化会让回报上升还是下降。在可微模型中，改变策略参数会依次改变动作、后续状态和回报。沿这条路径求导，就能得到策略的更新方向。
 
 ## 2. 基础与定义
 
 ### 2.1 模型与策略
 
-设状态为 $s_t$，动作为 $a_t$，策略参数为 $\theta$，动力学参数为 $\phi$，价值参数为 $\psi$。先考虑确定性闭环：
+先考虑确定性、沿轨迹可微的策略与动力学。以 $\theta$ 表示策略参数，$\phi$ 表示模型参数。从给定状态 $s_0$ 出发，Actor $\pi_\theta$ 选择动作，动力学 $f_\phi$ 预测下一状态
 
 $$
-a_t=\pi_\theta(s_t),\qquad s_{t+1}=f_\phi(s_t,a_t).
+\hat s_0=s_0,\qquad a_t=\pi_\theta(\hat s_t),\qquad
+\hat s_{t+1}=f_\phi(\hat s_t,a_t).
 $$
 
-模型可以来自解析动力学、可微仿真器或数据拟合。Actor 更新时固定 $\phi$ 与 $\psi$，保留模型和价值函数对输入的导数。初始状态来自采样分布，在一次更新中视为固定。
+若动力学由数据学习，拟合它时使用环境记录的动作和下一状态。训练 Actor 时，从记录或初始分布取得起点，后续动作由当前策略生成。
 
 ### 2.2 优化目标
 
-对长度为 $H$ 的轨迹，奖励 $r_t=r(s_t,a_t)$，折扣因子为 $\gamma$：
+设 $r$ 为奖励函数，$\gamma$ 为折扣因子。模型展开 $H$ 步，Critic $V_\psi$ 估计末端状态之后的回报。Actor 最小化负期望回报
 
 $$
-J_H(\theta)=\mathbb E\left[\sum_{t=0}^{H-1}\gamma^t r(s_t,a_t)+\gamma^H V_\psi(s_H)\right],\qquad L_\pi=-J_H.
+G_H=\sum_{t=0}^{H-1}\gamma^t r(\hat s_t,a_t)+\gamma^H V_\psi(\hat s_H),
+\qquad L_\pi(\theta)=-\mathbb E[G_H].
 $$
 
-前一项由模型展开计算，末端价值估计 $H$ 步之后的回报。有限任务真正终止时，后续价值取零。
+期望对起点分布取平均。若策略或转移还含随机性，则同时对采样噪声取平均。环境真正终止时，末端价值取零。更新 $\theta$ 时固定模型和 Critic 的参数，保留两个函数对输入的导数。
 
 ## 3. 核心原理
 
 ### 3.1 策略梯度
 
-定义 $D_t=\partial s_t/\partial\theta$，$U_t=\partial a_t/\partial\theta$。以下 $f_s,f_a$ 为动力学对状态和动作的雅可比，$\pi_s,\pi_\theta$ 为策略对状态和参数的雅可比。省略求值点，有：
+固定起点，只展开一步。动作 $a_0$ 直接影响当前奖励，也通过 $\hat s_1$ 影响未来价值。两项相加得到动作梯度，再由 Actor 转成参数梯度
 
 $$
-U_t=\pi_sD_t+\pi_\theta,\qquad
-D_{t+1}=f_sD_t+f_aU_t=(f_s+f_a\pi_s)D_t+f_a\pi_\theta.
+\begin{aligned}
+\nabla_{a_0}G_1
+&=\nabla_a r(s_0,a_0)+\gamma
+  \left(\frac{\partial f_\phi}{\partial a_0}\right)^\top
+  \nabla_{\hat s_1} V_\psi(\hat s_1),\\
+\nabla_\theta G_1
+&=\left(\frac{\partial\pi_\theta(s_0)}{\partial\theta}\right)^\top
+  \nabla_{a_0}G_1 .
+\end{aligned}
 $$
 
-因此，目标梯度为：
+奖励函数给出当前收益对动作的导数。Critic 给出下一状态的价值梯度，动力学给出下一状态对动作的雅可比。展开多步时，前一步动作还会改变后一步 Actor 接收的状态。
 
-$$
-\nabla_\theta J_H=
-\mathbb E\left[\sum_{t=0}^{H-1}\gamma^t(r_sD_t+r_aU_t)+\gamma^H V_s(s_H)D_H\right].
-$$
-
-策略既改变当前动作，也通过状态转移影响后续动作和末端价值。反向传播按这条依赖链累积各时刻贡献。
+例如取一维模型 $\hat s_1=s_0+a_0$，动作代价给出奖励 $-a_0^2/2$，末端价值为 $2\hat s_1$。在 $s_0=0,a_0=\theta=1,\gamma=0.9$ 处，即时奖励导数是 $-1$，未来价值贡献 $1.8$，合计 $0.8$。为提高回报，应小幅增加 $\theta$。
 
 <details class="kt-derivation" id="pathwise-two-step">
-<summary>二步回报的梯度</summary>
+<summary>两步轨迹的链式求导</summary>
 
-固定 $s_0$ 时，$D_0=0$，$U_0=\pi_\theta(s_0)$。第一步与第二步状态导数分别为：
-
-$$
-D_1=f_{a,0}\pi_{\theta,0},\qquad
-D_2=(f_{s,1}+f_{a,1}\pi_{s,1})D_1+f_{a,1}\pi_{\theta,1}.
-$$
-
-对 $J_2=r_0+\gamma r_1+\gamma^2V_\psi(s_2)$ 求导：
+记 $D_t=d\hat s_t/d\theta$、$U_t=da_t/d\theta$。沿轨迹分别对策略与动力学使用链式法则
 
 $$
-\nabla_\theta J_2=r_{a,0}\pi_{\theta,0}
-+\gamma\left[r_{s,1}D_1+r_{a,1}(\pi_{s,1}D_1+\pi_{\theta,1})\right]
-+\gamma^2V_s(s_2)D_2.
+D_0=0,\qquad
+U_t=\frac{\partial\pi_\theta}{\partial\theta}+
+    \frac{\partial\pi_\theta}{\partial s}D_t,\qquad
+D_{t+1}=\frac{\partial f_\phi}{\partial s}D_t+
+         \frac{\partial f_\phi}{\partial a}U_t .
 $$
 
-末项把 Critic 对末状态的评价传回前两步动作。对 $V_\psi(s_2)$ 整体停止梯度会删除这一项。
+由于起点固定，$D_1$ 只来自动作 $a_0$。第二步的 $U_1$ 又通过 $D_1$ 接收第一步传来的梯度。以 $r_t=r(\hat s_t,a_t)$ 简记每步奖励，得到
+
+$$
+\nabla_\theta G_2=U_0^\top\nabla_a r_0
++\gamma(D_1^\top\nabla_s r_1+U_1^\top\nabla_a r_1)
++\gamma^2D_2^\top\nabla_s V_\psi(\hat s_2).
+$$
 
 </details>
 
 ### 3.2 随机价值梯度
 
-SVG 将噪声从可学习映射中分离：
+随机价值梯度方法 SVG 将策略与转移写成外部噪声的函数。当噪声分布与策略参数无关、采样路径可微且微分可与期望交换时，可以固定每次抽到的噪声沿轨迹求导，再对样本梯度取平均。原论文还利用记录的动作和状态推断相应噪声，在环境实际访问的位置计算模型导数。
+
+| 方法 | 动作梯度的来源 |
+|---|---|
+| SVG(0) | 动作价值函数的梯度 $\nabla_a Q(s,a)$ |
+| SVG(1) | 当前奖励和经一步动力学传回的末端价值梯度 |
+| SVG($\infty$) | 沿整段轨迹传回的奖励梯度 |
+
+括号里的数字表示策略求导时显式展开的动力学步数。SVG(0) 属于无模型方法。它从记录中抽取状态 $s$，用当前策略和噪声 $\epsilon$ 生成动作 $a=\pi_\theta(s,\epsilon)$。固定动作价值网络 $Q_\psi$ 后，单个样本对策略的更新方向为
 
 $$
-a_t=g_\theta(s_t,\epsilon_t),\qquad
-s_{t+1}=f_\phi(s_t,a_t,\xi_t),
+g_0=
+\left(\frac{\partial\pi_\theta(s,\epsilon)}{\partial\theta}\right)^\top
+\nabla_a Q_\psi(s,a).
 $$
 
-其中 $\epsilon_t,\xi_t$ 来自与参数无关的基础分布。在允许交换微分与期望的条件下，固定一次噪声样本即可对整条路径求导，再用多条路径估计期望梯度。
-
-一步价值展开给出动作梯度的来源：
-
-$$
-Q(s,a)=\mathbb E_\xi[r(s,a)+\gamma V_\psi(f_\phi(s,a,\xi))],
-$$
-
-$$
-\nabla_a Q=\mathbb E_\xi\left[r_a+\gamma V_s f_a\right].
-$$
-
-| 方法 | 价值信号 | 动力学导数的用途 |
-|---|---|---|
-| SVG(0) | 学习的 $Q(s,a)$ | 通过 $Q_a$ 更新策略 |
-| SVG(1) | 单步奖励与下一状态价值 | 通过 $f_a$ 传播一次价值梯度 |
-| 多步 SVG | 多步奖励与后续价值 | 沿轨迹传播状态与动作导数 |
-
-原始 SVG 还利用实际环境轨迹及推断的噪声，在访问过的状态上计算模型局部导数，减少完全依赖长预测轨迹造成的状态偏移。
+未来动作的收益已经由 $Q_\psi$ 估计。SVG(1) 则把第一步奖励和状态转移显式展开，再由 $V_\psi$ 评价下一状态。
 
 ### 3.3 PILCO
 
-PILCO 学习高斯过程动力学，并在策略作用下传播状态分布。若以高斯分布近似 $p(s_t)$，可用矩匹配计算下一状态的均值和协方差，再优化期望代价：
-
-$$
-J_c(\theta)=\sum_{t=1}^{T}\mathbb E_{p(s_t;\theta)}[c(s_t)].
-$$
-
-梯度经过“策略参数 → 状态分布矩 → 期望代价”。模型不确定性参与分布传播，影响策略对未来风险的评价。
+PILCO 用记录的状态、动作和状态增量训练高斯过程动力学，再通过矩匹配预测各步状态的均值与协方差。给定任务代价 $c$ 和时域 $T$，对近似期望代价 $J_c(\theta)=\sum_{t=0}^{T}\mathbb E[c(s_t)]$ 求导，即可更新策略。梯度经过每一步的分布参数。
 
 <details class="kt-derivation" id="pilco-moment-gradient">
 <summary>分布矩的梯度</summary>
 
-令 $m_t=(\mu_t,\Sigma_t)$ 表示近似状态分布，矩传播记为 $m_{t+1}=F(m_t,\theta)$。则：
+将均值和协方差合记为 $m_t$。设 $m_{t+1}=F(m_t,\theta)$ 为矩匹配更新，$\bar c(m_t)$ 为该步期望代价。由链式法则
 
 $$
-\frac{d m_{t+1}}{d\theta}=F_m\frac{d m_t}{d\theta}+F_\theta,
+\frac{dm_{t+1}}{d\theta}
+=\frac{\partial F}{\partial m_t}\frac{dm_t}{d\theta}
++\frac{\partial F}{\partial\theta},\qquad
+\frac{dJ_c}{d\theta}=\sum_{t=0}^T
+\frac{\partial\bar c}{\partial m_t}\frac{dm_t}{d\theta}.
 $$
-
-$$
-\frac{dJ_c}{d\theta}=\sum_t\left[
-\frac{\partial\mathbb E[c]}{\partial\mu_t}\frac{d\mu_t}{d\theta}
-+\left\langle\frac{\partial\mathbb E[c]}{\partial\Sigma_t},\frac{d\Sigma_t}{d\theta}\right\rangle_F\right].
-$$
-
-矩匹配对所选高斯过程核及输入分布计算预测矩，再以高斯分布近似传播结果。近似来自分布表示；该机制与只在均值处进行一阶线性化有不同的误差来源。
 
 </details>
 
@@ -130,36 +116,25 @@ $$
 
 ### 4.1 训练流程
 
-1. 收集环境状态、动作与下一状态，训练模型；使用已知可微动力学时直接调用模型。
-2. 从环境数据采样起点，固定本轮模型及 Critic 参数。
-3. 用当前策略展开 $H$ 步，计算奖励与末端价值。
-4. 对 $L_\pi$ 反向传播，更新 Actor。
-5. 用停止梯度的回报目标更新 Critic，重新采集数据并刷新模型。
-
-冻结参数时，自动微分仍需记录模型与价值函数的输入依赖。模型输出、下一状态或末端价值的整体 `detach` 会切断对应路径。
+使用学习模型和末端 Critic 时，先用环境转移拟合动力学。随后由当前 Actor 生成模型轨迹，累加奖励与末端价值，对 $L_\pi$ 反向传播并更新 Actor。Critic 可用同一段轨迹的奖励与末端估值构造[多步回报](08_shac.md#shac-lambda-return)，固定这些目标后做回归。更新后的策略回到环境采集下一批数据。
 
 ### 4.2 梯度验证
 
-选择短轨迹和固定噪声，用中心差分检查自动微分：
+固定起点、噪声、模型和 Critic。沿同一参数方向 $u$ 扰动策略，分别重算两条轨迹，用中心差分核对模型内的方向导数
 
 $$
-\frac{\partial J}{\partial\theta_i}\approx
-\frac{J(\theta+\varepsilon e_i)-J(\theta-\varepsilon e_i)}{2\varepsilon}.
+u^\top\nabla_\theta G_H
+\approx\frac{G_H(\theta+\varepsilon u)-G_H(\theta-\varepsilon u)}{2\varepsilon}.
 $$
 
-同时检查模型预测误差与局部导数误差。对无人机动力学，优先核对姿态更新、推力响应、动作饱和及气动载荷在当前飞行包线内的导数。
+取方向 $u=1$、扰动量 $\varepsilon=0.01$。上面的一维示例有 $G_1(\theta)=-\theta^2/2+1.8\theta$，两次计算分别得到 $1.30795$ 与 $1.29195$，差商为 $0.8$。核对损失梯度时应取负号。若要检验模型在环境中给出的方向是否可靠，还要用同样的扰动对照环境回报。
 
 ## 5. 分析与总结
 
-路径梯度利用动力学的局部结构。其质量同时依赖模型预测、模型雅可比、奖励导数与末端价值导数。
-
-长时域反向传播包含多个闭环雅可比 $f_s+f_a\pi_s$ 的乘积；其放大或收缩可能导致梯度爆炸或消失。缩短展开时域减少这条链的长度，同时增加对 Critic 的依赖。接触切换、碰撞终止与硬裁剪需要按具体动力学检查可微性。
-
-PILCO 强调不确定性的解析传播，SVG 建立随机路径梯度框架，SHAC 将短时域路径梯度与长期价值估计结合。
+展开越长，早期动作的梯度经过的动力学与策略雅可比越多，它们的乘积可能放大或衰减梯度。缩短展开可以减少这段传播，同时让更新方向更依赖末端 Critic 对状态的导数。
 
 ## 6. 关联与参考
 
-- 前置：[Model-Based RL 基础](01_model-based-rl-foundations.md)。
-- 后续：[SHAC](08_shac.md)、[Dreamer](09_dreamer.md)、[SuperMimic](10_supermimic.md)。
-- Deisenroth & Rasmussen：[PILCO](https://icml.cc/2011/papers/323_icmlpaper.pdf)，ICML 2011。
-- Heess 等：[Learning Continuous Control Policies by Stochastic Value Gradients](https://proceedings.neurips.cc/paper_files/paper/2015/hash/148510031349642de5ca0c544f31b2ef-Abstract.html)，NeurIPS 2015。
+- [Model-Based RL 基础](01_model-based-rl-foundations.md) · [SHAC](08_shac.md) · [Dreamer](09_dreamer.md) · [SuperMimic](10_supermimic.md) · [DiffDreamer](11_diffdreamer.md)
+- Heess 等，2015。[Learning Continuous Control Policies by Stochastic Value Gradients](https://proceedings.neurips.cc/paper_files/paper/2015/hash/148510031349642de5ca0c544f31b2ef-Abstract.html)
+- Deisenroth 与 Rasmussen，2011。[PILCO: A Model-Based and Data-Efficient Approach to Policy Search](https://icml.cc/2011/papers/323_icmlpaper.pdf)

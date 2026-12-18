@@ -2,13 +2,13 @@
 
 ## 1. 概述
 
-TRPO 采用 Actor-Critic 架构，在旧策略采集的轨迹上提高策略替代目标，并用平均 KL 散度约束策略变化。Actor 通过自然梯度方向和回溯线搜索更新，Critic 通过回报回归提供优势估计。
+一次采样表明左转优于直行。若把左转概率从 $0.5$ 提到 $0.9$，旧轨迹仍能代表新策略将访问的状态吗？TRPO 在旧策略轨迹上改善策略替代目标，并用平均 KL 散度限制策略变化。Actor 通过自然梯度方向和回溯线搜索更新，Critic 通过回报回归提供优势估计。
 
 ## 2. 基础与定义
 
 ### 2.1 网络结构
 
-采用两个独立网络：Actor $\pi_\theta(a\mid s)$ 表示动作分布，Critic $V_\phi(s)$ 估计状态价值。采样策略参数记为 $\theta_{\mathrm{old}}$，本轮更新使用固定的优势估计 $\hat A_t$ 与价值目标 $\hat R_t$。
+下文采用带状态价值基线的实现，令两个网络的参数相互独立。Actor $\pi_\theta(a\mid s)$ 表示动作分布，Critic $V_\phi(s)$ 估计状态价值。采样策略参数记为 $\theta_{\mathrm{old}}$，本轮更新使用固定的优势估计 $\hat A_t$ 与价值目标 $\hat R_t$。
 
 ### 2.2 符号约定
 
@@ -20,7 +20,7 @@ TRPO 采用 Actor-Critic 架构，在旧策略采集的轨迹上提高策略替�
 | $\delta$ | 平均 KL 上限 |
 | $g,H$ | 旧参数处的目标梯度与 KL Hessian |
 
-$\hat{\mathbb E}_t$ 表示对本轮轨迹样本取均值。KL 使用完整动作分布；多维独立动作的 KL 先按动作维求和，再按样本求均值。
+$\hat{\mathbb E}_t$ 表示对本轮轨迹样本取均值。KL 使用完整动作分布。多维独立动作的 KL 先按动作维求和，再按样本求均值。
 
 ## 3. 核心原理
 
@@ -29,7 +29,7 @@ $\hat{\mathbb E}_t$ 表示对本轮轨迹样本取均值。KL 使用完整动作
 
 ### 3.1 策略替代目标
 
-Actor 最大化旧样本上的加权优势：
+若新策略比旧策略更常选择左转，评价新策略时就要提高左转样本的权重。固定采样状态，以新旧动作概率之比修正动作分布，得到 Actor 要最大化的经验替代目标。
 
 $$
 \hat L(\theta)=\hat{\mathbb E}_t[\rho_t(\theta)\hat A_t],
@@ -44,14 +44,14 @@ $$
 =\hat{\mathbb E}_t[\rho_t\hat A_t\nabla_\theta\log\pi_\theta(a_t\mid s_t)].
 $$
 
-在旧参数处 $\rho_t=1$，得到样本策略梯度。概率比率校正给定状态下的动作分布，状态仍由旧策略采样；TRPO 用信赖域控制这个替代目标的适用范围。
+在旧参数处 $\rho_t=1$，得到按当前批次样本平均的[优势加权策略梯度](../01_rl-foundations/01_reinforcement-learning-foundations.md#rl-actor-critic-gradient)。概率比率校正给定状态下的动作分布，状态仍由旧策略采样。TRPO 用信赖域控制这个替代目标的适用范围。
 
 <span id="步骤-2引入信任区域约束-trust-region-constraint"></span>
 <span id="步骤-3泰勒展开与二次近似"></span>
 
 ### 3.2 KL 信赖域约束
 
-Actor 的约束优化问题为
+为控制状态分布偏移，原论文定理 1 从各状态上的最大策略差异给出改进界。实际优化将逐状态限制近似为旧轨迹上的平均 KL 上限，得到
 
 $$
 \max_\theta\ \hat L(\theta)
@@ -60,7 +60,7 @@ $$
 =\hat{\mathbb E}_t\!\left[D_{\mathrm{KL}}\!\left(\pi_{\mathrm{old}}(\cdot\mid s_t)\|\pi_\theta(\cdot\mid s_t)\right)\right]\le\delta.
 $$
 
-令 $\Delta\theta=\theta-\theta_{\mathrm{old}}$。在旧参数处对目标作一阶展开，对 KL 作二阶展开：
+令 $\Delta\theta=\theta-\theta_{\mathrm{old}}$。在旧参数处对目标作一阶展开，对 KL 作二阶展开
 
 $$
 \hat L(\theta)\approx\hat L(\theta_{\mathrm{old}})+g^\top\Delta\theta,
@@ -83,7 +83,7 @@ $$
 \frac12\Delta\theta^\top H\Delta\theta\le\delta.
 $$
 
-当 $H$ 正定且 $g\ne0$ 时，先解 $Hx=g$，再缩放方向：
+当 $H$ 正定且 $g\ne0$ 时，先解 $Hx=g$ 求出按曲率调整的方向。网络较大时用共轭梯度法近似求解，只需反复计算 $H$ 与向量的乘积。再将方向缩放到二次约束的边界。
 
 $$
 \Delta\theta_{\mathrm{full}}=\sqrt{\frac{2\delta}{x^\top Hx}}\,x.
@@ -99,7 +99,7 @@ $$
 =g^\top\Delta\theta-\mu\left(\frac12\Delta\theta^\top H\Delta\theta-\delta\right).
 $$
 
-由驻点条件 $g-\mu H\Delta\theta=0$，得到 $\Delta\theta=\mu^{-1}H^{-1}g$。代入约束边界：
+由驻点条件 $g-\mu H\Delta\theta=0$，得到 $\Delta\theta=\mu^{-1}H^{-1}g$。代入约束边界
 
 $$
 \frac{1}{2\mu^2}g^\top H^{-1}g=\delta,
@@ -109,7 +109,7 @@ $$
 
 令 $x=H^{-1}g$，有 $g^\top H^{-1}g=x^\top Hx$，得到正文结果。
 
-共轭梯度通过矩阵向量积近似求解线性方程。该乘积可由两次自动微分计算：
+共轭梯度通过矩阵向量积近似求解线性方程。该乘积可由两次自动微分计算
 
 $$
 Hv=\nabla_\theta\left[(\nabla_\theta\bar D_{\mathrm{KL}})^\top v\right]_{\theta=\theta_{\mathrm{old}}}.
@@ -123,13 +123,13 @@ $$
 
 ### 3.4 回溯线搜索
 
-从完整步长开始，按 $0<\alpha<1$ 依次缩小：
+曲率只在旧参数附近描述 KL。为检查真实的经验 KL 是否仍满足上限，从完整步长开始，按 $0<\alpha<1$ 依次缩小。
 
 $$
 \theta_j=\theta_{\mathrm{old}}+\alpha^j\Delta\theta_{\mathrm{full}},\qquad j=0,1,\ldots.
 $$
 
-接受目标与 KL 均有限且满足下列条件的候选：
+接受目标与 KL 均有限且满足下列条件的候选
 
 $$
 \hat L(\theta_j)>\hat L(\theta_{\mathrm{old}}),
@@ -141,7 +141,7 @@ $$
 
 ### 3.5 价值回归与优势估计
 
-Critic 用固定回报目标拟合状态价值：
+Critic 用固定回报目标拟合状态价值
 
 $$
 L_V(\phi)=\hat{\mathbb E}_t[(V_\phi(s_t)-\hat R_t)^2],
@@ -149,7 +149,7 @@ L_V(\phi)=\hat{\mathbb E}_t[(V_\phi(s_t)-\hat R_t)^2],
 \nabla_\phi L_V=2\hat{\mathbb E}_t[(V_\phi(s_t)-\hat R_t)\nabla_\phi V_\phi(s_t)].
 $$
 
-可用旧 Critic 计算 GAE，再构造 $\hat R_t=\hat A_t+V_{\mathrm{old}}(s_t)$。两者在本轮拟合与线搜索期间固定；估计量的定义与边界处理见 [PPO 的优势估计](./03_ppo.md#34-优势估计与价值目标)。
+可用旧 Critic 计算 GAE，再构造 $\hat R_t=\hat A_t+V_{\mathrm{old}}(s_t)$。两者在本轮拟合与线搜索期间固定。估计量的定义与边界处理见 [PPO 的优势估计](./03_ppo.md#34-优势估计与价值目标)。
 
 ## 4. 实现与应用
 
@@ -159,11 +159,34 @@ $$
 
 1. 用旧策略采样，保存动作、旧对数概率以及重建旧动作分布所需的参数。
 2. 用旧 Critic 计算固定的优势与回报目标。
-3. 计算 Actor 的目标梯度，以共轭梯度求自然梯度方向。
-4. 缩放步长并回溯，接受满足目标改进和 KL 约束的候选。
-5. 拟合独立 Critic，以更新后的策略采集下一轮轨迹。
+3. 保存旧策略快照，拟合独立 Critic。此时固定的优势和旧策略分布保持不变。
+4. 计算 Actor 的目标梯度，以共轭梯度求自然梯度方向。缩放步长并回溯，接受满足目标改进和 KL 约束的候选。
+5. 以验收后的策略采集下一轮轨迹。若全部候选失败，继续使用原策略。
 
 ### 4.2 实现示例
+
+在开头的二选一问题中，旧策略等概率选左转和直行。设平均 KL 上限为 $0.01$，局部近似建议把左转概率提到约 $0.571$。重新计算 KL 却发现略微越界，步长减半后才通过检查。
+
+<details class="kt-derivation" id="trpo-binary-step">
+<summary>两动作策略的回溯</summary>
+
+用概率 $p$ 本身作参数，假设旧批次中两个动作各占一半，优势分别为 $+1,-1$。忽略阻尼，旧策略 $p_0=0.5$ 下有
+
+$$
+\begin{aligned}
+\hat L(p)&=\tfrac12[2p-2(1-p)]=2p-1,\\
+\bar D_{\rm KL}(p)&=-\tfrac12\log[4p(1-p)].
+\end{aligned}
+$$
+
+在 $p_0$ 处，一阶目标导数为 $g=2$，KL 二阶导数为 $H=4$。解得 $x=0.5$，完整步长为 $\sqrt{2\times0.01/4}=\sqrt{0.005}$。
+
+- 完整步长的 KL 为 $-\log(0.98)/2\approx0.010101$，大于上限。
+- 减半后的 KL 为 $-\log(0.995)/2\approx0.002506$，目标提升 $\sqrt{0.005}\approx0.07071$，接受候选。
+
+这里直接使用有界概率便于手算。下方连续动作示例使用高斯策略的网络参数，验收时同样重算 KL 和目标。
+
+</details>
 
 <details class="kt-derivation" id="trpo-pytorch-update">
 <summary>TRPO 的 PyTorch 实现</summary>
@@ -354,11 +377,11 @@ def main_training_loop(agent, env_rollout_data):
 <details class="kt-derivation" id="trpo-update-checks">
 <summary>更新一致性检验</summary>
 
-- 旧参数处 KL 接近零；Hessian 向量积与方向有限差分一致。
-- 旧对数概率与旧动作分布来自同一采样策略；线搜索期间固定其快照。
+- 旧参数处 KL 接近零。Hessian 向量积与方向有限差分一致。
+- 旧对数概率与旧动作分布来自同一采样策略。线搜索期间固定其快照。
 - 接受候选时，经验 KL 满足上限，替代目标相对旧目标增加。
-- 全零优势保持 Actor 参数不变；全部候选失败时完整恢复参数。
-- 多维动作使用联合 KL；Hessian、步长与候选检查的聚合尺度一致。
+- 全零优势保持 Actor 参数不变。全部候选失败时完整恢复参数。
+- 多维动作使用联合 KL。Hessian、步长与候选检查的聚合尺度一致。
 - 含 Dropout 或 BatchNorm 的网络需固定推断模式及相关状态，使候选评估可重复。
 
 </details>
@@ -376,7 +399,7 @@ def main_training_loop(agent, env_rollout_data):
 
 ### 5.2 近似误差
 
-理论改进界涉及状态分布变化与最坏状态的策略差异。实用 TRPO 使用平均 KL、有限样本、估计优势和局部二次模型；线搜索验收的是本批样本上的替代目标与经验 KL。真实回报由后续环境评估衡量。
+理论改进界涉及状态分布变化与最坏状态的策略差异。实用 TRPO 使用平均 KL、有限样本、估计优势和局部二次模型。线搜索验收的是本批样本上的替代目标与经验 KL。真实回报由后续环境评估衡量。
 
 ### 5.3 核心结论
 

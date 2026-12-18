@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 402" width="760" height="402" role="img" aria-labelledby="fc-time-title fc-time-desc">
+  <title id="fc-time-title">策略指令保持、角速度内环重算与物理积分的仿真时序</title>
+  <desc id="fc-time-desc">示例中各周期从零时刻对齐，指令立即生效。策略以 50 赫兹更新，同一条指令保持 20 毫秒。角速度内环以 200 赫兹工作，在第 0、5、10、15 毫秒分别读取反馈并计算电机指令。第 20 毫秒开始采用下一条策略指令。每个控制周期内，仿真以 1 毫秒为步长更新电机与刚体状态，共推进五步。</desc>
+  <defs>
+    <marker id="fc-time-arrow" viewBox="0 0 10 9" refX="9" refY="4.5" markerWidth="10" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 4.5 0 9Z" fill="#192e38"/></marker>
+    <g id="fc-time-tick">
+      <circle cy="167" r="5.5" fill="#ad441c"/>
+      <path d="M0 236V295" stroke="#c6d7d4" stroke-width="1.4" stroke-dasharray="4 4"/>
+      <path d="M0 269V295M14 274V290M28 274V290M42 274V290M56 274V290" stroke="#49616b" stroke-width="2"/>
+      <path d="M0 342V351" stroke="#192e38" stroke-width="2"/>
+    </g>
+  </defs>
+  <rect width="760" height="402" fill="white"/>
+  <g font-family="'Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="18" fill="#192e38" text-anchor="middle">
+    <text x="20" y="32" text-anchor="start" font-size="20" font-weight="600">多频率仿真示例</text>
+    <text x="724" y="32" text-anchor="end" font-size="17" fill="#49616b">各周期对齐，指令立即生效</text>
+    <g fill="#00675e">
+      <text x="80" y="77" font-weight="600">策略指令</text>
+      <text x="80" y="103">50 Hz</text>
+      <rect x="164" y="58" width="560" height="52" fill="#edf5f2" stroke="#00675e" stroke-width="1.5"/>
+      <path d="M444 58V110" stroke="#00675e" stroke-width="2"/>
+      <text x="304" y="91">第 1 条指令保持 20 ms</text>
+      <text x="584" y="91">第 2 条指令保持 20 ms</text>
+    </g>
+    <path d="M164 110V164M444 110V121M444 151V164M724 110V164" stroke="#95aca8" stroke-width="1.4" stroke-dasharray="4 4"/>
+    <g fill="#ad441c">
+      <text x="80" y="194" font-weight="600">角速度内环</text>
+      <text x="80" y="220">200 Hz</text>
+      <rect x="164" y="167" width="560" height="69" fill="#fff6f0" stroke="#ad441c" stroke-width="1.5"/>
+      <path d="M234 167V236M304 167V236M374 167V236M444 167V236M514 167V236M584 167V236M654 167V236" stroke="#ad441c" stroke-width="1.5"/>
+      <g font-size="16">
+        <text x="199" y="208">第 1 拍</text>
+        <text x="269" y="208">第 2 拍</text>
+        <text x="339" y="208">第 3 拍</text>
+        <text x="409" y="208">第 4 拍</text>
+        <text x="479" y="208">第 5 拍</text>
+        <text x="549" y="208">第 6 拍</text>
+        <text x="619" y="208">第 7 拍</text>
+        <text x="689" y="208">第 8 拍</text>
+      </g>
+    </g>
+    <path d="M164 282H724" stroke="#49616b" stroke-width="2"/>
+    <use href="#fc-time-tick" x="164"/>
+    <use href="#fc-time-tick" x="234"/>
+    <use href="#fc-time-tick" x="304"/>
+    <use href="#fc-time-tick" x="374"/>
+    <use href="#fc-time-tick" x="444"/>
+    <use href="#fc-time-tick" x="514"/>
+    <use href="#fc-time-tick" x="584"/>
+    <use href="#fc-time-tick" x="654"/>
+    <path d="M724 236V295" stroke="#c6d7d4" stroke-width="1.4" stroke-dasharray="4 4"/>
+    <path d="M724 269V295" stroke="#49616b" stroke-width="2"/>
+    <circle cx="310" cy="137" r="5.5" fill="#ad441c"/>
+    <text x="463" y="143" font-size="17" fill="#ad441c">每 5 ms 读取反馈并重算电机指令</text>
+    <text x="80" y="275" font-weight="600">物理积分</text>
+    <text x="80" y="301">步长 1 ms</text>
+    <text x="444" y="323" font-size="17" fill="#49616b">每个控制周期内，电机与刚体状态更新 5 次</text>
+    <path d="M164 342H745" stroke="#192e38" stroke-width="2" marker-end="url(#fc-time-arrow)"/>
+    <path d="M724 342V351" stroke="#192e38" stroke-width="2"/>
+    <text x="80" y="378">时间（ms）</text>
+    <text x="164" y="378">0</text>
+    <text x="234" y="378">5</text>
+    <text x="304" y="378">10</text>
+    <text x="374" y="378">15</text>
+    <text x="444" y="378">20</text>
+    <text x="514" y="378">25</text>
+    <text x="584" y="378">30</text>
+    <text x="654" y="378">35</text>
+    <text x="724" y="378">40</text>
+  </g>
+</svg>

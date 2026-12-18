@@ -9,7 +9,7 @@ import LearningPathStepper from '../../../components/LearningPathStepper.astro';
 
 ## 学习目标
 
-理解学习式无人机轨迹规划的完整接口：图像如何编码、策略输出如何成为动作或轨迹，以及怎样通过仿真和评估判断导航能力。
+选定一帧深度图，沿着观测编码、轨迹预测和选轨过程找到实际执行的指令。用同一场景回放，区分观测不足、候选缺失和执行偏差。
 
 ## 开始之前
 
@@ -23,16 +23,16 @@ import LearningPathStepper from '../../../components/LearningPathStepper.astro';
 	pathId="learning-based-uav-navigation"
 	legacyStepIds={['cnn', 'rl-foundations', 'ppo', 'engineering-pitfalls', 'planning-overview', 'yopo', 'section-simulation-evaluation', 'sim-to-real']}
 	steps={[
-		{ id: 'cnn', slug: 'learning-based-planning/neural-network-architectures/cnn', note: '深度网络如何从图像提取特征——观测编码器的骨干' },
+		{ id: 'cnn', slug: 'learning-based-planning/neural-network-architectures/cnn', note: '追踪深度图经过卷积后的空间尺寸和通道数' },
 		{ id: 'rl-foundations', slug: 'learning-based-planning/rl-algorithms/rl-foundations/reinforcement-learning-foundations', note: 'MDP、贝尔曼方程到策略梯度' },
 		{ id: 'ppo', slug: 'learning-based-planning/rl-algorithms/model-free-rl/ppo', note: '理解 Actor/Critic、优势估计与稳定策略更新' },
 		{ id: 'engineering-pitfalls', slug: 'learning-based-planning/engineering-practice/rl-engineering-pitfalls', note: '观测、奖励与训练稳定性的实践要点' },
 		{ id: 'planning-overview', slug: 'learning-based-planning/learning-based-trajectory-planning/learning-based-planning-overview', note: '观测、动作、奖励设计与网络输出如何映射到轨迹' },
 		{ id: 'yopo', slug: 'learning-based-planning/learning-based-trajectory-planning/yopo', note: '感知到规划的端到端架构拆解' },
 		{ id: 'candidate-selection', slug: 'learning-based-planning/learning-based-trajectory-planning/trajectory-candidate-selection', note: '候选集合、PPO 选择概率与执行接口' },
-		{ id: 'section-simulation-evaluation', title: '仿真与评估板块', href: '/knowledge-tree/simulation-evaluation/', note: '平台与时序、场景设计、独立导航评估' },
-		{ id: 'sim-to-real', slug: 'simulation-evaluation/sim-to-real/sim-to-real-gap', note: '迁移到实机的差距来源与缓解手段' },
-		{ id: 'system-integration', slug: 'real-flight/navigation-system-integration', note: '机载输入、轨迹安装与分阶段验证' },
+		{ id: 'section-simulation-evaluation', title: '仿真与评估板块', href: '/knowledge-tree/simulation-evaluation/', note: '固定交叉场景，核对图像年龄、成功率与危险暴露时长' },
+		{ id: 'sim-to-real', slug: 'real-flight/sim-to-real-latency-configuration', note: '从采样到电调采用指令的时间差及其仿真配置' },
+		{ id: 'system-integration', slug: 'real-flight/navigation-system-integration', note: '从机载时间戳复算控制器第一次读取的轨迹进度' },
 	]}
 />
 
@@ -44,6 +44,8 @@ import LearningPathStepper from '../../../components/LearningPathStepper.astro';
 
 ## 延伸方向
 
+- 按飞控选择 [PX4](/knowledge-tree/real-flight/px4/) 或 [Betaflight](/knowledge-tree/real-flight/betaflight/)，从控制输入追踪到电机输出。
 - 前半段（CNN → RL 基础 → PPO）与[强化学习学习路径](/knowledge-tree/learning-paths/reinforcement-learning/)高度重合，可以并行推进。
 - 轨迹表示与控制接口可继续阅读[经典轨迹规划学习路径](/knowledge-tree/learning-paths/classical-trajectory-planning/)。
-- 多机交互与场景泛化评估归入[仿真与评估](/knowledge-tree/simulation-evaluation/)板块，相关章节正在撰写。
+- 多机交互与场景泛化评估归入[仿真与评估](/knowledge-tree/simulation-evaluation/)板块。
+- 按[四视角投影](/knowledge-tree/classical-planning-control/perception-slam/lidar-and-depth-projection/)、[候选生成](/knowledge-tree/projects/yopo/)、[候选选择](/knowledge-tree/projects/rl-trajectory-selector/)和[模型部署](/knowledge-tree/engineering-tools/inference-and-performance/model-export-and-inference/)核对各阶段输入输出。

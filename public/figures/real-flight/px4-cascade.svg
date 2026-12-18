@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 588" width="800" height="588" role="img" aria-labelledby="cascade-title cascade-desc">
+  <title id="cascade-title">从正东一米处的位置目标到四桨推力指令</title>
+  <desc id="cascade-desc">四旋翼朝北悬停。东向速度目标为 1 m/s，加速度目标为 1.5 m/s²。右倾 8.69° 时，归一化总推力 0.5058 的竖直分量恰好抵消重力。姿态环给出 0.9095 rad/s 的滚转角速度目标，角速度环产生 0.10914 的归一化滚转力矩。对称 X 构型左侧每桨增推 0.0772，右侧每桨等量减推。</desc>
+  <defs>
+    <marker id="cascade-arrow" viewBox="0 0 12 10" refX="11" refY="5" markerWidth="12" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L12 5 0 10Z" fill="#00675e"/></marker>
+    <marker id="cascade-axis" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L9 4 0 8Z" fill="#556970"/></marker>
+    <marker id="cascade-next" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#66827e"/></marker>
+    <g id="cascade-rotor">
+      <path d="M-10 -8H10V3L7 7H-7L-10 3Z" fill="#192e38"/>
+      <path d="M-32 -15Q-25 -19 -5 -16L0 -15 10 -16 33 -16 25 -13 4 -13 0 -14 -8 -13Z" fill="#192e38"/>
+      <path d="M0 -16V-8" fill="none" stroke="#192e38" stroke-width="4"/>
+    </g>
+  </defs>
+  <rect width="800" height="588" fill="#fff"/>
+  <g fill="#192e38" font-family="'Noto Sans CJK SC','Microsoft YaHei',sans-serif" font-size="19" style="font-variant-numeric:tabular-nums">
+    <text x="24" y="38" font-size="23" font-weight="700">向东移动 1 m 的初始控制指令</text>
+    <text x="774" y="38" text-anchor="end" fill="#48636a" font-size="17">水平悬停，机头朝北，保持高度与航向</text>
+    <path d="M24 59H776M396 79V565M420 368H776" fill="none" stroke="#b9cbc9" stroke-width="1.3"/>
+    <g stroke="#66827e" fill="none" stroke-width="1.6" marker-end="url(#cascade-next)">
+      <path d="M34 107V164"/><path d="M34 192V249"/><path d="M34 277V334"/>
+      <path d="M34 362V419"/><path d="M34 447V504"/>
+    </g>
+    <g fill="#00675e">
+      <circle cx="34" cy="94" r="5"/><circle cx="34" cy="179" r="5"/>
+      <circle cx="34" cy="264" r="5"/><circle cx="34" cy="349" r="5"/>
+      <circle cx="34" cy="434" r="5"/><circle cx="34" cy="519" r="5"/>
+    </g>
+    <g font-weight="600">
+      <text x="55" y="101">东向位置误差</text>
+      <text x="55" y="186">东向速度目标</text>
+      <text x="55" y="271">东向加速度目标</text>
+      <text x="55" y="356">右滚转角目标</text>
+      <text x="55" y="441">滚转角速度目标</text>
+      <text x="55" y="526">归一化滚转力矩</text>
+    </g>
+    <g text-anchor="end" fill="#00675e" font-size="20" font-weight="700">
+      <text x="368" y="101">+1 m</text>
+      <text x="368" y="186">1 m/s</text>
+      <text x="368" y="271">1.5 m/s²</text>
+      <text x="368" y="356">8.69°</text>
+      <text x="368" y="441">0.9095 rad/s</text>
+      <text x="368" y="526">0.10914</text>
+    </g>
+    <g font-size="17" fill="#48636a">
+      <text x="55" y="140">乘以位置增益 1 s⁻¹</text>
+      <text x="55" y="225">初速为零，乘以速度增益 1.5 s⁻¹</text>
+      <text x="55" y="310">倾角取 arctan(1.5 / 9.81)</text>
+      <text x="55" y="395">2 × 6 × sin(滚转角误差 / 2)</text>
+      <text x="55" y="480">初始静止，比例与前馈增益之和为 0.12</text>
+      <text x="55" y="565">除以 √2，得到每桨差动量 0.0772</text>
+    </g>
+    <text x="420" y="100" font-weight="600">期望姿态与归一化推力</text>
+    <text x="774" y="100" font-size="16" text-anchor="end" fill="#48636a">从机尾向前看</text>
+    <g fill="none" stroke="#556970" stroke-width="1.6" stroke-dasharray="5 5">
+      <path d="M582 299V146M427 299H765"/>
+    </g>
+    <path d="M582 146H605.39" fill="none" stroke="#ad441c" stroke-width="2.4" marker-end="url(#cascade-axis)"/>
+    <path d="M582 299L605.39 146" fill="none" stroke="#00675e" stroke-width="3.5" marker-end="url(#cascade-arrow)"/>
+    <path d="M582 205A94 94 0 0 1 596.21 206.08" fill="none" stroke="#ad441c" stroke-width="2.7"/>
+    <path d="M594 207L623 226H640" stroke="#ad441c" stroke-width="1.3" fill="none"/>
+    <path d="M617 132L600 141" fill="none" stroke="#ad441c" stroke-width="1.3"/>
+    <g transform="translate(582 299) rotate(8.69349)">
+      <path d="M-109 1L-25 -3H25L109 1" stroke="#192e38" stroke-width="6" fill="none"/>
+      <use href="#cascade-rotor" x="-109"/><use href="#cascade-rotor" x="109"/>
+      <path d="M-30 -9Q-26 -16 -11 -16H11Q26 -16 30 -9L25 9 14 15H-14L-25 9Z" fill="#d9eae5" stroke="#192e38" stroke-width="2.5"/>
+      <path d="M-19 9L-24 20H-33M19 9L24 20H33" fill="none" stroke="#192e38" stroke-width="3.5" stroke-linejoin="round"/>
+      <circle cx="0" cy="0" r="4" fill="#192e38"/>
+    </g>
+    <g font-size="17">
+      <text x="567" y="153" text-anchor="end" fill="#48636a">向上 0.5000</text>
+      <text x="624" y="137" fill="#ad441c">向东 0.0765</text>
+      <text x="618" y="188" fill="#00675e" font-weight="600">总推力 0.5058</text>
+      <text x="646" y="232" fill="#ad441c">右倾 8.69°</text>
+      <text x="754" y="288" fill="#48636a">东</text>
+      <text x="431" y="344">左侧</text><text x="681" y="354">右侧</text>
+    </g>
+    <path d="M747 299H770" fill="none" stroke="#556970" stroke-width="1.6" marker-end="url(#cascade-axis)"/>
+    <text x="420" y="406" font-weight="600">单桨推力指令</text>
+    <text x="774" y="405" font-size="16" text-anchor="end" fill="#48636a">对称 X 构型</text>
+    <g fill="none" stroke="#9ab5b2" stroke-width="1.4">
+      <path d="M596 449V567" stroke-dasharray="4 4"/>
+      <path d="M484 472H707M484 538H707"/>
+    </g>
+    <text x="596" y="441" font-size="17" fill="#48636a" text-anchor="middle">共同基准 0.5058</text>
+    <path d="M596 472H701" stroke="#00675e" stroke-width="9"/>
+    <path d="M596 538H491" stroke="#ad441c" stroke-width="9"/>
+    <g font-size="17" font-weight="600">
+      <text x="420" y="478">左桨</text><text x="420" y="544">右桨</text>
+      <text x="774" y="478" fill="#00675e" text-anchor="end">0.5830</text>
+      <text x="774" y="544" fill="#ad441c" text-anchor="end">0.4286</text>
+    </g>
+    <text x="649" y="502" fill="#00675e" text-anchor="middle" font-size="17">+0.0772</text>
+    <text x="544" y="567" fill="#ad441c" text-anchor="middle" font-size="17">−0.0772</text>
+  </g>
+</svg>

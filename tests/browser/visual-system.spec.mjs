@@ -53,6 +53,51 @@ test('200% 缩放后的阅读栏仍可操作，主题选择保持一致', async 
 });
 
 
+test('四旋翼姿态推导的导数点对准主符号，行内与独立公式的下标逐级缩小', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('real-flight/quadrotor-dynamics-and-control-modeling/#quad-attitude-kinematics');
+  const section = page.locator('#quad-attitude-kinematics[open]');
+  await expect(section.locator('.katex-display').first()).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  // Measure glyphs, not the zero-width box KaTeX uses to position the accent.
+  const offsets = await section.locator('.katex-display').first().locator('.accent-body').evaluateAll(dots => {
+    const center = element => {
+      const rect = element.getBoundingClientRect();
+      return rect.x + rect.width / 2;
+    };
+    return dots.map(dot => {
+      const base = dot.closest('.vlist').querySelector('.mathnormal');
+      return Math.abs(center(dot.firstElementChild) - center(base)) / parseFloat(getComputedStyle(base).fontSize);
+    });
+  });
+  // The italic R has a built-in slant correction. The dot on b is centered.
+  expect(offsets.length).toBeGreaterThan(0);
+  expect.soft(offsets[0]).toBeLessThan(0.04);
+  expect.soft(Math.max(...offsets)).toBeLessThan(0.12);
+  for (const selector of ['p .katex', '.katex-display .katex']) {
+    const ratio = await section.locator(selector).first().evaluate(math => {
+      const size = node => parseFloat(getComputedStyle(node).fontSize);
+      return size(math.querySelector('.msupsub .mathnormal')) / size(math);
+    });
+    expect.soft(ratio).toBeCloseTo(0.7, 2);
+  }
+  const nested = page.locator('.katex-html .msupsub .msupsub .mathnormal').first();
+  const ratio = await nested.evaluate(node =>
+    parseFloat(getComputedStyle(node).fontSize) / parseFloat(getComputedStyle(node.closest('.katex')).fontSize));
+  expect(ratio).toBeCloseTo(0.5, 2);
+
+  // At this width the last b_W in the opening paragraph sits on a line break.
+  await page.setViewportSize({ width: 390, height: 844 });
+  const pairs = await section.locator('p').first().locator('.katex-html').evaluateAll(formulas =>
+    formulas.map(formula => {
+      const base = formula.querySelector('.mathnormal').getBoundingClientRect();
+      const sub = formula.querySelector('.msupsub .mathnormal').getBoundingClientRect();
+      return sub.top > base.top && sub.top < base.bottom;
+    }));
+  expect(pairs.length).toBeGreaterThan(0);
+  expect(pairs.every(Boolean)).toBe(true);
+});
+
 test('窄屏可从文章的前置知识进入关联图谱并返回文章', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   const slug = 'llm-base/agent-systems/agent-harness-and-skills';

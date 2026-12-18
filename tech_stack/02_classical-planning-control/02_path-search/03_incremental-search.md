@@ -2,37 +2,48 @@
 
 ## 1. 概述
 
-增量搜索复用上次搜索结果，在边代价变化后只修复受影响区域。LPA* 以局部一致性组织传播，D* Lite 将这一思想用于移动起点的重规划。
+[两行格网](01_heuristic-search.md#search-detour)的直行通道忽然被封，最短路从两步变成四步。旧代价中哪些还能用？增量搜索先找出与新边权矛盾的节点，再沿依赖关系传播变化。LPA* 以局部一致性组织传播，D* Lite 将这一思想用于移动起点的重规划。
 
 ## 2. 基础与定义
 
 ### 2.1 代价状态
 
-LPA* 保存已传播值 $g(v)$ 和一步前瞻值：
+LPA* 从固定起点 $s$ 向目标搜索。节点 $v$ 保存上次传播的代价 $g(v)$。按最新入边代价 $c(u,v)$ 和所有前驱 $u$ 的已有代价重新做一次松弛，得到一步前瞻值 $rhs(v)$。没有可用入边时，最小值取 $+\infty$。
 
 $$
 rhs(s)=0,\qquad rhs(v)=\min_{u\in\operatorname{Pred}(v)}[g(u)+c(u,v)],\quad v\ne s.
 $$
 
-$g=rhs$ 称为局部一致；不一致节点进入优先队列。
+$g=rhs$ 称为局部一致。不一致节点进入优先队列。
 
 ## 3. 核心原理
 
 ### 3.1 优先级与修复
 
-LPA* 按字典序键
+设可通行边的代价严格为正，初始化时只有起点 $rhs=0$，其余值为无穷。用一致启发式 $h(v,goal)$ 估计剩余代价。代价降低时要传播更短的路径，升高时要撤销过低的旧代价。取新旧两值中的较小者作为排序基准，LPA* 按字典序键
 
 $$
 k(v)=\left[\min(g(v),rhs(v))+h(v,goal),\ \min(g(v),rhs(v))\right]
 $$
 
-处理节点。$g>rhs$ 时接受更优前瞻值；$g<rhs$ 时撤销过低旧值并更新受影响后继。
+处理节点。先比较第一项，相等时再比较第二项。$g>rhs$ 时令 $g=rhs$，$g<rhs$ 时先置 $g=\infty$ 并重算自身。两种情况都要更新后继。目标局部一致且队首键不小于目标键时停止。此时目标代价若仍为无穷，当前图中就没有通路。
+
+<details class="kt-derivation" id="lpa-detour">
+<summary>封路与恢复</summary>
+
+沿用四邻域单位边权格网。下排依次为 $s,m,t$，上排三格连通。为便于跟踪，取 $h=0$。初次搜索得到 $g(s)=0,g(m)=1,g(t)=2$。
+
+封闭 $m$ 时，把与它相接的所有有向边代价设为无穷，并更新这些边的终点。$rhs(m)=\infty$，于是撤销 $g(m)=1$。目标失去原来代价为 2 的入路，也要撤销旧值。上排三格从左到右的最短代价为 $1,2,3$，从最右格向下使 $rhs(t)=4$，最终 $g(t)=4$。
+
+恢复边权后，$rhs(m)=0+1=1$。接受该值并更新后继，得到 $rhs(t)=1+1=2$，目标代价重新降到 2。
+
+</details>
 
 <details class="kt-derivation" id="lpa-repair">
 <summary>LPA* 更新流程</summary>
 
 ```text
-初始化：所有 g 与 rhs 为无穷，起点 rhs 为 0
+初始化：所有 g 与 rhs 为无穷，起点 rhs 改为 0 并入队
 更新节点：重新计算 rhs，撤销旧队列项，不一致时按新键入队
 修复：弹出最小有效键
   若 g > rhs：令 g = rhs，更新后继
@@ -47,17 +58,19 @@ $$
 
 ### 3.2 D* Lite
 
-D* Lite 从目标反向维护代价，前瞻值使用后继节点。起点移动后，以启发式和累计偏移 $k_m$ 调整键，复用既有代价信息。
+飞行中起点不断前移，目标却可以保持不变。D* Lite 将 $rhs(goal)$ 固定为零，反向维护到目标的代价。非目标节点用后继计算 $rhs(v)=\min_w[c(v,w)+g(w)]$。修复后，从当前位置选择使该式最小的后继。
+
+记 $a=\min(g(v),rhs(v))$。键改为 $[a+h(s,v)+k_m,a]$。偏移 $k_m$ 初值为零，移动后因地图变化再次修复时，累加上次修复位置到当前起点的启发距离。在满足三角不等式的启发式下，旧键可作为下界，弹出时再校正并按需重新入队。
 
 ### 3.3 D* 的关系
 
-原始 D* 通过代价升高与降低传播修复路径；LPA* 和 D* Lite 使用 $g/rhs$ 形式表达不一致。它们共享增量修复目标，状态和队列规则分别定义。
+原始 D* 通过代价升高与降低传播修复路径。LPA* 和 D* Lite 使用 $g/rhs$ 形式表达不一致。它们共享增量修复目标，状态和队列规则分别定义。
 
 ## 4. 实现与应用
 
 ### 4.1 增量验证
 
-依次测试边代价增加、降低、断路与恢复，以及起点移动。每次修改后与从头运行 Dijkstra 的结果对照；同时记录重用节点数和实际扩展量。
+依次测试边代价增加、降低、断路与恢复，以及起点移动。每次修改后与从头运行 Dijkstra 的结果对照。同时记录重用节点数和实际扩展量。
 
 ## 5. 分析与总结
 
@@ -65,6 +78,6 @@ D* Lite 从目标反向维护代价，前瞻值使用后继节点。起点移动
 
 ## 6. 关联与参考
 
-[Koenig 与 Likhachev：D* Lite](https://idm-lab.org/bib/abstracts/papers/aaai02b.pdf)、[Lifelong Planning A*](https://idm-lab.org/bib/abstracts/papers/aij04.pdf)。
+[Koenig 与 Likhachev · D* Lite](https://idm-lab.org/bib/abstracts/papers/aaai02b.pdf)、[Lifelong Planning A*](https://idm-lab.org/bib/abstracts/papers/aij04.pdf)。
 
-关联：[图搜索](./01_heuristic-search.md)、[重规划](../03_trajectory-optimization/10_replanning-and-trajectory-continuity.md)。
+延伸阅读见[图搜索](./01_heuristic-search.md)、[重规划](../03_trajectory-optimization/10_replanning-and-trajectory-continuity.md)。
